@@ -56,8 +56,14 @@ jobs:
         working-directory: app
         run: flutter build apk --release
       - name: Rename APK
+        env:
+          VERSION_INPUT: ${{ github.event.inputs.version || github.ref_name }}
         run: |
-          VERSION="${{ github.event.inputs.version || github.ref_name }}"
+          VERSION="$VERSION_INPUT"
+          case "$VERSION" in
+            v[0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "Invalid version: $VERSION"; exit 1 ;;
+          esac
           cp app/build/app/outputs/flutter-apk/app-release.apk "wasla-links-${VERSION}.apk"
           echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
       - name: Create GitHub Release
