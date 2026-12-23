@@ -211,9 +211,25 @@ class AppStrings {
   String get signedInAs => _p("مسجل دخولك بـ", "Signed in as");
   String get signOut => _p("تسجيل الخروج", "Sign out");
   String get signedOut => _p(
-      "اتسجل خروجك. بياناتك لسه على الجهاز ده، ونسختها محفوظة في حسابك.",
-      "Signed out. Your data stays on this device, and a copy is saved in your account.");
+      "بياناتك لسه على الجهاز ده، ونسختها محفوظة في حسابك.",
+      "Your data stays on this device, and a copy is saved in your account.");
   String get syncSynced => _p("متزامن مع حسابك ✓", "Synced with your account ✓");
+
+  // Floating auth toasts (title + message pairs)
+  String get toastCheckEmail =>
+      _p("شيّك على إيميلك 📩", "Check your email 📩");
+  String get toastWelcomeBack => _p("أهلًا بيك تاني 👋", "Welcome back 👋");
+  String signedInToast(String who) => _p(
+      "اتسجل دخولك بـ $who، وروابطك ومفاتيحك بتتزامن مع حسابك.",
+      "You're signed in as $who. Your links and keys now sync with your account.");
+  String get toastSignedOut => _p("اتسجل خروجك", "Signed out");
+  String get toastAuthProblem =>
+      _p("مشكلة في تسجيل الدخول", "Sign-in problem");
+  String get toastSyncProblem => _p("المزامنة وقفت مؤقتًا", "Sync paused");
+  String get toastSyncRestored => _p("المزامنة رجعت ✓", "Sync is back ✓");
+  String get syncRestoredMsg => _p(
+      "بياناتك اتزامنت مع حسابك خلاص.",
+      "Your data is synced with your account again.");
   String get syncSyncing => _p("بنزامن بياناتك...", "Syncing your data...");
   String get syncError => _p(
       "المزامنة وقفت مؤقتًا. بياناتك محفوظة على الجهاز وهتتزامن لما الاتصال يرجع.",

@@ -11,6 +11,17 @@ import "auth_service.dart";
 
 enum SyncStatus { localOnly, syncing, synced, error, unavailable }
 
+enum AuthNoticeKind { signedIn, syncError, syncRestored, authError }
+
+/// One-shot sign-in/sync event for the UI to surface as a floating
+/// toast (consumed by RootShell, wherever the user currently is).
+class AuthNotice {
+  const AuthNotice(this.kind, {this.who, this.errorKey});
+  final AuthNoticeKind kind;
+  final String? who;
+  final String? errorKey;
+}
+
 /// Central app state.
 ///
 /// Signed out (or Firebase not configured): everything lives on this
@@ -41,6 +52,29 @@ class AppState extends ChangeNotifier {
   SyncStatus syncStatus = SyncStatus.localOnly;
   DateTime? lastSyncAt;
   String? authErrorKey;
+  AuthNotice? pendingAuthNotice;
+  bool _authSeen = false;
+  bool _wasSignedIn = false;
+  bool _emailLinkJustSignedIn = false;
+
+  /// Returns and clears the pending toast notice, if any.
+  AuthNotice? consumeAuthNotice() {
+    final notice = pendingAuthNotice;
+    pendingAuthNotice = null;
+    if (notice?.kind == AuthNoticeKind.authError) authErrorKey = null;
+    return notice;
+  }
+
+  void _setSyncStatus(SyncStatus next) {
+    if (next == syncStatus) return;
+    final prev = syncStatus;
+    syncStatus = next;
+    if (next == SyncStatus.error && signedIn) {
+      pendingAuthNotice = const AuthNotice(AuthNoticeKind.syncError);
+    } else if (prev == SyncStatus.error && next == SyncStatus.synced) {
+      pendingAuthNotice = const AuthNotice(AuthNoticeKind.syncRestored);
+    }
+  }
 
   bool get signedIn => userEmail != null;
   bool get firebaseAvailable => auth.available;
@@ -81,15 +115,29 @@ class AppState extends ChangeNotifier {
     defaultProvider = prefs.getString(_kDefault) ?? "cuttly";
     language = prefs.getString(_kLang) == "ar" ? "ar" : "en";
     ready = true;
-    if (!auth.available) syncStatus = SyncStatus.unavailable;
+    if (!auth.available) _setSyncStatus(SyncStatus.unavailable);
     notifyListeners();
 
     if (auth.available) {
       _authSub = auth.authState.listen(_onAuthChanged);
-      unawaited(auth.startLinkListener(onError: (key) {
-        authErrorKey = key;
-        notifyListeners();
-      }));
+      unawaited(auth.startLinkListener(
+        onError: (key) {
+          authErrorKey = key;
+          pendingAuthNotice =
+              AuthNotice(AuthNoticeKind.authError, errorKey: key);
+          notifyListeners();
+        },
+        onEmailLinkSignedIn: () {
+          _emailLinkJustSignedIn = true;
+          // If auth state already settled signed-in, toast now;
+          // otherwise _onAuthChanged toasts on the user emission.
+          if (_authSeen && signedIn) {
+            pendingAuthNotice = AuthNotice(AuthNoticeKind.signedIn,
+                who: userName?.isNotEmpty == true ? userName : userEmail);
+            notifyListeners();
+          }
+        },
+      ));
     }
   }
 
@@ -125,12 +173,14 @@ class AppState extends ChangeNotifier {
     _linksSub = null;
 
     if (user == null) {
+      _authSeen = true;
+      _wasSignedIn = false;
       _uid = null;
       userEmail = null;
       userName = null;
       userPhotoUrl = null;
-      syncStatus =
-          auth.available ? SyncStatus.localOnly : SyncStatus.unavailable;
+      _setSyncStatus(
+          auth.available ? SyncStatus.localOnly : SyncStatus.unavailable);
       notifyListeners();
       return;
     }
@@ -140,6 +190,19 @@ class AppState extends ChangeNotifier {
     userName = user.displayName;
     userPhotoUrl = user.photoURL;
     authErrorKey = null;
+    // Welcome toast on a fresh sign-in (Google / magic link / deep
+    // link), not when a saved session is restored on app launch.
+    final freshSignIn =
+        _emailLinkJustSignedIn || (_authSeen && !_wasSignedIn);
+    _emailLinkJustSignedIn = false;
+    _authSeen = true;
+    _wasSignedIn = true;
+    if (freshSignIn) {
+      pendingAuthNotice = AuthNotice(AuthNoticeKind.signedIn,
+          who: user.displayName?.isNotEmpty == true
+              ? user.displayName
+              : user.email);
+    }
     notifyListeners();
 
     await _mergeWithCloud(user);
@@ -156,7 +219,7 @@ class AppState extends ChangeNotifier {
     final linksCol = _linksCol;
     if (userDoc == null || linksCol == null) return;
     _merging = true;
-    syncStatus = SyncStatus.syncing;
+    _setSyncStatus(SyncStatus.syncing);
     notifyListeners();
     try {
       final profileSnap = await userDoc.get();
@@ -210,10 +273,10 @@ class AppState extends ChangeNotifier {
       }
       await batch.commit();
 
-      syncStatus = SyncStatus.synced;
+      _setSyncStatus(SyncStatus.synced);
       lastSyncAt = DateTime.now();
     } catch (_) {
-      syncStatus = SyncStatus.error;
+      _setSyncStatus(SyncStatus.error);
     } finally {
       _merging = false;
       notifyListeners();
@@ -281,7 +344,7 @@ class AppState extends ChangeNotifier {
 
   void _markSyncError() {
     if (signedIn) {
-      syncStatus = SyncStatus.error;
+      _setSyncStatus(SyncStatus.error);
       notifyListeners();
     }
   }
@@ -312,7 +375,7 @@ class AppState extends ChangeNotifier {
         "updatedAt": FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
       if (syncStatus != SyncStatus.syncing) {
-        syncStatus = SyncStatus.synced;
+        _setSyncStatus(SyncStatus.synced);
         lastSyncAt = DateTime.now();
       }
     } catch (_) {
@@ -325,7 +388,7 @@ class AppState extends ChangeNotifier {
     if (linksCol == null) return;
     try {
       await linksCol.doc(_linkDocId(link)).set(link.toJson());
-      syncStatus = SyncStatus.synced;
+      _setSyncStatus(SyncStatus.synced);
       lastSyncAt = DateTime.now();
     } catch (_) {
       _markSyncError();

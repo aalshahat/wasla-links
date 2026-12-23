@@ -4,6 +4,7 @@ import "../l10n/app_strings.dart";
 import "../services/app_state.dart";
 import "../services/auth_service.dart";
 import "../theme/app_theme.dart";
+import "app_toast.dart";
 import "common.dart";
 
 /// Account card for Settings: magic-link + Google sign-in when signed
@@ -32,19 +33,27 @@ class _AccountSectionState extends State<AccountSection> {
   Future<void> _sendLink() async {
     final email = _email.text.trim();
     if (email.isEmpty) {
-      showSnack(context, s.enterEmail);
+      AppToast.error(context, title: s.enterEmail, icon: Icons.mail_outline);
       return;
     }
     if (!email.contains("@") || !email.contains(".")) {
-      showSnack(context, s.invalidEmail);
+      AppToast.error(context, title: s.invalidEmail, icon: Icons.mail_outline);
       return;
     }
     setState(() => _busy = true);
     try {
       await state.sendMagicLink(email);
-      if (mounted) showSnack(context, s.magicLinkSent(email));
+      if (mounted) {
+        AppToast.success(context,
+            title: s.toastCheckEmail,
+            message: s.magicLinkSent(email),
+            icon: Icons.mark_email_read_outlined);
+      }
     } on AuthException catch (e) {
-      if (mounted) showSnack(context, s.authError(e.key));
+      if (mounted) {
+        AppToast.error(context,
+            title: s.toastAuthProblem, message: s.authError(e.key));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -56,7 +65,8 @@ class _AccountSectionState extends State<AccountSection> {
       await state.signInWithGoogle();
     } on AuthException catch (e) {
       if (mounted && e.key != "cancelled") {
-        showSnack(context, s.authError(e.key));
+        AppToast.error(context,
+            title: s.toastAuthProblem, message: s.authError(e.key));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -65,7 +75,12 @@ class _AccountSectionState extends State<AccountSection> {
 
   Future<void> _signOut() async {
     await state.signOut();
-    if (mounted) showSnack(context, s.signedOut);
+    if (mounted) {
+      AppToast.info(context,
+          title: s.toastSignedOut,
+          message: s.signedOut,
+          icon: Icons.logout_outlined);
+    }
   }
 
   String get _syncLabel {
@@ -89,15 +104,6 @@ class _AccountSectionState extends State<AccountSection> {
       listenable: state,
       builder: (context, _) {
         final s = this.s;
-        // Surface deep-link auth errors (e.g. expired magic link) once.
-        final pendingError = state.authErrorKey;
-        if (pendingError != null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted) return;
-            showSnack(context, s.authError(pendingError));
-            state.clearAuthError();
-          });
-        }
         return Card(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.cardPadding),

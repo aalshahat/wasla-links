@@ -12,6 +12,7 @@ import "screens/settings_screen.dart";
 import "screens/stats_screen.dart";
 import "services/app_state.dart";
 import "theme/app_theme.dart";
+import "widgets/app_toast.dart";
 import "widgets/common.dart";
 
 Future<void> main() async {
@@ -86,6 +87,51 @@ class RootShell extends StatefulWidget {
 class _RootShellState extends State<RootShell> {
   AppState get _state => widget.state;
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _state.addListener(_showAuthNotice);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showAuthNotice());
+  }
+
+  @override
+  void dispose() {
+    _state.removeListener(_showAuthNotice);
+    super.dispose();
+  }
+
+  /// Sign-in/sync events surface as elegant floating toasts, on
+  /// whichever tab the user is currently looking at.
+  void _showAuthNotice() {
+    final notice = _state.consumeAuthNotice();
+    if (notice == null || !mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final s = AppStrings(_state.language);
+      switch (notice.kind) {
+        case AuthNoticeKind.signedIn:
+          AppToast.success(context,
+              title: s.toastWelcomeBack,
+              message: s.signedInToast(notice.who ?? ""),
+              icon: Icons.cloud_done_outlined);
+        case AuthNoticeKind.syncError:
+          AppToast.error(context,
+              title: s.toastSyncProblem,
+              message: s.syncError,
+              icon: Icons.cloud_off_outlined);
+        case AuthNoticeKind.syncRestored:
+          AppToast.success(context,
+              title: s.toastSyncRestored,
+              message: s.syncRestoredMsg,
+              icon: Icons.cloud_done_outlined);
+        case AuthNoticeKind.authError:
+          AppToast.error(context,
+              title: s.toastAuthProblem,
+              message: s.authError(notice.errorKey ?? "generic"));
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

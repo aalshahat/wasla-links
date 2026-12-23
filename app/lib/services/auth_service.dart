@@ -101,12 +101,13 @@ class AuthService {
   /// magic-link sign-in. Errors go to [onError] as AuthException keys.
   Future<void> startLinkListener({
     required void Function(String errorKey) onError,
+    void Function()? onEmailLinkSignedIn,
   }) async {
     if (!available) return;
     Future<void> handle(Uri? uri) async {
       if (uri == null) return;
       try {
-        await completeEmailLink(uri);
+        if (await completeEmailLink(uri)) onEmailLinkSignedIn?.call();
       } on AuthException catch (e) {
         onError(e.key);
       } catch (_) {
