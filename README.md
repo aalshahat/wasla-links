@@ -1,115 +1,172 @@
 <div align="center">
 
-<img src="https://wasla-links.vercel.app/api/icon?size=512" width="128" height="128" alt="Wasla Links icon" />
+<img src="https://wasla-links.vercel.app/api/icon?size=512" width="140" height="140" alt="Wasla Links" />
 
-# وصلة — Wasla Links
+# Wasla Links · وصلة
 
-**واجهة عربية احترافية لاختصار الروابط عبر منصات متعددة — بمفتاح الـ API الخاص بيك**
+### One link shortener. Every platform. Your own API keys.
 
-[![Website](https://img.shields.io/badge/🌐_الموقع-wasla--links.vercel.app-FF3B30?style=for-the-badge)](https://wasla-links.vercel.app)
-[![Latest Release](https://img.shields.io/github/v/release/aalshahat/wasla-links?style=for-the-badge&color=0B0B0B&label=APK)](https://github.com/aalshahat/wasla-links/releases/latest)
+A bilingual (Arabic 🇪🇬 / English 🇬🇧) link-shortening app for **web and Android**,
+built on top of the official APIs of **Cuttly, Bitly, TinyURL and Short.io** —
+no account, no tracking, your keys never leave your device.
+
+[![Website](https://img.shields.io/badge/🌐_Live_Demo-wasla--links.vercel.app-FF3B30?style=for-the-badge)](https://wasla-links.vercel.app)
+[![Latest Release](https://img.shields.io/github/v/release/aalshahat/wasla-links?style=for-the-badge&color=0B0B0B&label=Android%20APK)](https://github.com/aalshahat/wasla-links/releases/latest)
 [![Flutter](https://img.shields.io/badge/Flutter-Dart-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://wasla-links.vercel.app)
-[![PWA](https://img.shields.io/badge/PWA-قابل_للتثبيت-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white)](https://wasla-links.vercel.app)
-[![Arabic RTL](https://img.shields.io/badge/العربية-RTL-FF3B30?style=for-the-badge)](#)
+[![PWA](https://img.shields.io/badge/PWA-Installable-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white)](https://wasla-links.vercel.app)
+
+[![Last Commit](https://img.shields.io/github/last-commit/aalshahat/wasla-links?style=flat-square&color=FF3B30)](https://github.com/aalshahat/wasla-links/commits/main)
+[![Repo Size](https://img.shields.io/github/repo-size/aalshahat/wasla-links?style=flat-square)](https://github.com/aalshahat/wasla-links)
+[![Top Language](https://img.shields.io/github/languages/top/aalshahat/wasla-links?style=flat-square)](https://github.com/aalshahat/wasla-links)
+[![Issues](https://img.shields.io/github/issues/aalshahat/wasla-links?style=flat-square)](https://github.com/aalshahat/wasla-links/issues)
+
+**[🌐 Try the web app](https://wasla-links.vercel.app)** ·
+**[📱 Download the APK](https://github.com/aalshahat/wasla-links/releases/latest)** ·
+**[🐛 Report a bug](https://github.com/aalshahat/wasla-links/issues/new)**
 
 </div>
 
 ---
 
-## ✨ المميزات
+## ✨ Features
 
-| الميزة | الوصف |
-|---|---|
-| 🔗 **أربع منصات** | Cuttly · Bitly · TinyURL · Short.io — كل منصة بمفتاحك الخاص |
-| 📱 **تطبيق أندرويد** | مبني بـ Flutter وDart، متاح كـ APK في الـ Releases |
-| 🌐 **نسخة ويب** | نفس المنصات الأربع، قابلة للتثبيت كتطبيق PWA من المتصفح |
-| 🎨 **هوية موحدة** | أيقونة واحدة وتصميم داكن بسيط على الويب والأندرويد |
-| 📊 **إحصائيات** | متابعة عدد النقرات للمنصات اللي بتدعمها (Cuttly وBitly) |
-| 🧾 **سجل روابط** | بحث ونسخ ومشاركة وحذف، مع شارة المنصة لكل رابط |
-| 🔳 **QR Code** | كود QR لكل رابط مختصر في التطبيق |
-| 🔐 **خصوصية** | مفيش تسجيل دخول — مفاتيحك وروابطك على جهازك بس |
+| | Feature | Description |
+|---|---|---|
+| 🔗 | **Four providers** | Cuttly · Bitly · TinyURL · Short.io — switch anytime, each with your own API key |
+| 🌍 | **Bilingual** | Full Arabic (RTL) and English (LTR) interfaces on web and Android |
+| 📱 | **Native Android app** | Flutter + Dart, five polished screens, QR codes, share sheet |
+| 🌐 | **Installable web app** | Same providers in the browser, installable as a PWA |
+| 🎨 | **One identity** | Unified icon and dark minimal design across every platform |
+| 📊 | **Click statistics** | Live click counts where the provider supports them (Cuttly, Bitly) |
+| 🧾 | **Link history** | Search, copy, share and delete — with a provider badge on every link |
+| 🔐 | **Private by design** | No sign-up, no analytics — keys and history live only on your device |
 
-## 🚀 جرّب دلوقتي
+## 🚀 Quick Start
 
-- **الويب:** https://wasla-links.vercel.app
-- **أندرويد:** حمّل أحدث APK من [Releases](https://github.com/aalshahat/wasla-links/releases/latest)
+### Use it now
 
-## 🔑 المنصات المدعومة
+1. Open **[wasla-links.vercel.app](https://wasla-links.vercel.app)** or install the **[Android APK](https://github.com/aalshahat/wasla-links/releases/latest)**.
+2. Pick a provider and paste **your own API key** (see the table below).
+3. Paste a long URL, optionally choose a custom alias, and shorten. Done.
 
-| المنصة | منين تجيب المفتاح؟ | اسم مخصص | إحصائيات |
-|---|---|:---:|:---:|
-| [Cuttly](https://cutt.ly) | حسابك ← Edit Account ← API Key | ✅ | ✅ |
-| [Bitly](https://bitly.com) | Settings ← API ← Access Token | ✅ | ✅ |
-| [TinyURL](https://tinyurl.com) | توكن من [api.tinyurl.com](https://api.tinyurl.com) | ✅ | ❌ مدفوعة |
-| [Short.io](https://short.io) | Integrations ← API Key + دومين مفعّل | ✅ | ❌ |
+### Run it locally
 
-> كل مستخدم بيستخدم مفتاح حسابه هو. المفاتيح بتتحفظ محليًا على الجهاز
-> (localStorage في الويب، وتخزين التطبيق في الأندرويد) وبتتبعت للمنصة وقت
-> التقصير بس، عبر وسيط صغير تابع للموقع لتجاوز حجب المتصفحات (CORS)،
-> ومبتتخزنش على أي سيرفر.
-
-## 🛠️ التشغيل محليًا
-
-### نسخة الويب
-
-الموقع ثابت (HTML/CSS/JS) + دوال وسيطة على Vercel في مجلد `api/`:
+**Web** — static front-end plus Vercel serverless proxies in `api/`:
 
 ```bash
-# أي سيرفر ثابت هيشغّل الواجهة، لكن الوسطاء محتاجين Vercel:
 npm i -g vercel
 vercel dev
 ```
 
-### تطبيق Flutter
+**Flutter app:**
 
 ```bash
 cd app
 flutter pub get
-flutter run                 # تشغيل على جهاز أو محاكي
-flutter build apk --release # بناء APK
-flutter build web           # بناء نسخة ويب
+flutter run                  # device or emulator
+flutter build apk --release  # Android APK
+flutter build web            # web build
 ```
 
-## 📦 النشر والإصدارات
+## 🔑 Supported Providers
 
-- **الويب:** أي دفع على فرع `main` بينشر تلقائيًا على Vercel.
-- **الأندرويد:** GitHub Actions بيبني الـ APK وينشره في Release عند
-  تشغيل Workflow يدويًا برقم نسخة أو دفع Tag بصيغة `v*`.
+| Provider | Where to get your key | Custom alias | Click stats |
+|---|---|:---:|:---:|
+| [**Cuttly**](https://cutt.ly) | Account → *Edit Account* → API Key | ✅ | ✅ |
+| [**Bitly**](https://bitly.com) | Settings → *API* → Access Token | ✅ | ✅ |
+| [**TinyURL**](https://tinyurl.com) | Token from [api.tinyurl.com](https://api.tinyurl.com) | ✅ | ❌ paid |
+| [**Short.io**](https://short.io) | Integrations → API Key + an active domain | ✅ | ❌ |
 
-## 🗂️ بنية المشروع
+> **Your keys stay yours.** They are stored locally on your device
+> (`localStorage` on web, app storage on Android) and are sent only at
+> shortening time — through a tiny allowlisted proxy on this site's own
+> domain to work around browser CORS limits. Nothing is stored server-side.
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    subgraph Clients
+        W[🌐 Web / PWA]
+        A[📱 Flutter Android]
+    end
+    subgraph Vercel
+        P1[api/cuttly]
+        P2[api/proxy<br/>allowlisted]
+        I[api/icon]
+    end
+    W --> P1 & P2
+    A -->|direct| C
+    P1 --> C[Cuttly API]
+    P2 --> B[Bitly API]
+    P2 --> T[TinyURL API]
+    P2 --> S[Short.io API]
+```
+
+- **Web:** vanilla HTML/CSS/JS, Arabic RTL + English LTR, PWA installable.
+- **Android:** Flutter (Dart), Material 3, local-only storage.
+- **Proxies:** stateless Vercel functions with a strict provider/path
+  allowlist — they forward your key to the provider and log nothing.
+- **CI/CD:** pushes to `main` auto-deploy the web app to Vercel;
+  GitHub Actions builds the APK and publishes a Release on version tags.
+
+## 🗂️ Project Structure
 
 ```text
 wasla-links/
-├── index.html              # واجهة الويب (عربي RTL)
-├── manifest.webmanifest    # إعدادات التثبيت كتطبيق PWA
-├── sw.js                   # Service Worker
+├── index.html              # Web app (bilingual, RTL/LTR)
+├── manifest.webmanifest    # PWA manifest
+├── sw.js                   # Service worker
 ├── api/
-│   ├── cuttly.js           # وسيط Cuttly
-│   ├── proxy.js            # وسيط Bitly / TinyURL / Short.io
-│   └── icon.js             # الأيقونة الموحدة للويب
-├── app/                    # تطبيق Flutter (Dart)
-│   ├── lib/                # الشاشات والمنصات والخدمات
-│   └── android/            # إعدادات أندرويد والأيقونة
-└── android/                # غلاف أندرويد بسيط (النسخة الأولى)
+│   ├── cuttly.js           # Cuttly proxy
+│   ├── proxy.js            # Bitly / TinyURL / Short.io proxy
+│   └── icon.js             # Unified app icon (web)
+├── app/                    # Flutter app (Dart)
+│   ├── lib/
+│   │   ├── screens/        # Home · Links · Stats · Providers · Settings
+│   │   ├── providers/      # One client per shortener API
+│   │   ├── services/       # Local state & storage
+│   │   └── l10n/           # Arabic / English strings
+│   └── android/            # Android config & launcher icon
+└── .github/workflows/      # APK build & release automation
 ```
 
-## 🧰 التقنيات
+## 🗺️ Roadmap
+
+- [x] Cuttly web app with CORS proxy
+- [x] GitHub + Vercel auto-deploy, PWA install
+- [x] Android APK via GitHub Releases
+- [x] Flutter rewrite — four providers, unified icon
+- [x] Arabic / English on web and Android
+- [ ] More providers (Rebrandly, T.LY, …)
+- [ ] Signed release keystore & store listing
+- [ ] Optional account sync
+
+## 🧰 Built With
 
 ![Dart](https://img.shields.io/badge/Dart-0175C2?style=flat-square&logo=dart&logoColor=white)
 ![Flutter](https://img.shields.io/badge/Flutter-02569B?style=flat-square&logo=flutter&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome. For a new provider, add a client in
+`app/lib/providers/` and a matching allowlist entry in `api/proxy.js`.
 
 ---
 
 <div align="center">
 
-واجهة مستقلة مبنية على واجهات برمجة المنصات الرسمية — كل مستخدم بمفتاح حسابه.
+An independent front-end built on the providers' official APIs — every user brings their own key.
 
-**[🌐 الموقع](https://wasla-links.vercel.app)** · **[📱 تحميل APK](https://github.com/aalshahat/wasla-links/releases/latest)** · **[🐛 الإبلاغ عن مشكلة](https://github.com/aalshahat/wasla-links/issues)**
+**[🌐 Website](https://wasla-links.vercel.app)** · **[📱 APK](https://github.com/aalshahat/wasla-links/releases/latest)** · **[🐛 Issues](https://github.com/aalshahat/wasla-links/issues)**
+
+Made with ❤️ in Egypt 🇪🇬
 
 </div>
