@@ -363,13 +363,92 @@
     border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-size:18px;line-height:1}
   .qr-dialog-wrap{position:relative;width:100%;max-width:380px}
   @media (max-width:520px){.qr-wrap{justify-content:center;text-align:center}.qr-side{align-items:center}}
+
+  /* ---------- top bar polish ---------- */
+  .topbar{top:calc(8px + env(safe-area-inset-top,0px));z-index:60;border:1px solid rgba(255,255,255,.09);
+    border-radius:18px;padding:10px 12px;background:rgba(16,16,16,.78);
+    backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+    transition:background .2s,box-shadow .2s,border-color .2s}
+  .topbar.scrolled{background:rgba(14,14,14,.92);border-color:rgba(255,255,255,.13);
+    box-shadow:0 16px 42px rgba(0,0,0,.55)}
+  .topbar .brand{flex-wrap:nowrap;gap:12px;min-height:44px}
+  .brand-mark{text-decoration:none;border-radius:12px;padding:4px 2px;min-width:0;flex:none;
+    transition:opacity .15s}
+  .brand-mark:hover{opacity:.88}
+  .brand-mark:hover .brand-logo{transform:rotate(-4deg) scale(1.05)}
+  .brand .brand-logo{width:32px;height:32px;border-radius:9px;border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 4px 14px rgba(0,0,0,.45);transition:transform .2s}
+  .brand-name{font-size:13.5px;font-weight:600;letter-spacing:.16em;color:var(--text);white-space:nowrap}
+  .brand-name .brand-name-sub{color:var(--accent)}
+  .brand-actions{flex-wrap:nowrap;gap:8px;margin-inline-start:auto;min-width:0}
+  .acct-btn{height:40px;min-height:40px;padding:0 14px 0 8px;padding-inline:8px 14px;gap:8px;
+    background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12);font-size:13.5px;max-width:220px;
+    transition:border-color .15s,background .15s,transform .15s}
+  .acct-btn:hover{border-color:rgba(255,59,48,.65);background:rgba(255,255,255,.07);transform:translateY(-1px)}
+  .acct-btn:active{transform:scale(.98)}
+  .acct-btn.is-signed-in{border-color:rgba(52,211,153,.4)}
+  .acct-ico{flex:none;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;
+    justify-content:center;background:var(--accent-dim);color:var(--accent);font-size:12.5px;line-height:1}
+  .acct-initial{background:var(--accent);color:#fff;font-weight:800;font-family:"Cairo",sans-serif}
+  .acct-btn img{width:24px;height:24px;flex:none;object-fit:cover}
+  .acct-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+  .acct-sync-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ok);
+    box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+  .lang-seg{display:inline-flex;align-items:center;gap:2px;height:40px;padding:3px;flex:none;
+    background:#0e0e0e;border:1px solid rgba(255,255,255,.12);border-radius:999px;direction:ltr}
+  .lang-seg-btn{height:32px;min-width:46px;padding:0 12px;border:0;border-radius:999px;background:transparent;
+    color:var(--muted);font-size:13px;font-weight:800;line-height:1;transition:background .15s,color .15s}
+  .lang-seg-btn:hover{color:var(--text)}
+  .lang-seg-btn.active{background:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(255,59,48,.35)}
+  .lang-seg-btn[data-lang="ar"]{font-family:"Cairo",sans-serif;font-size:13.5px}
+  .lang-seg-btn[data-lang="en"]{font-family:"JetBrains Mono",monospace;letter-spacing:.06em}
+  .top-nav{gap:4px;margin-top:10px;padding-top:10px;padding-bottom:0;
+    border-top:1px solid rgba(255,255,255,.07)}
+  .top-nav .nav-link{flex:1;justify-content:center;min-height:40px;padding:0 10px;font-size:14px;
+    border-radius:12px;white-space:nowrap}
+  .top-nav .nav-link:hover{background:rgba(255,255,255,.05);border-color:transparent}
+  .top-nav .nav-link.active{background:var(--accent);border-color:var(--accent);
+    box-shadow:0 6px 18px rgba(255,59,48,.32)}
+  .top-nav .nav-ico{font-size:14px;opacity:.9}
+  .brand-mark:focus-visible,.acct-btn:focus-visible,.lang-seg-btn:focus-visible,.nav-link:focus-visible{
+    outline:2px solid var(--accent);outline-offset:2px}
+  @media (max-width:720px){
+    .top-nav{display:none}
+    .topbar{padding:8px 10px;border-radius:16px}
+    .acct-btn{height:44px;min-height:44px;padding-inline:8px 12px}
+    .lang-seg{height:44px}
+    .lang-seg-btn{height:36px;min-width:44px;padding:0 10px}
+    .brand .brand-logo{width:30px;height:30px}
+    .brand-name{font-size:12px;letter-spacing:.12em}
+    .acct-label{max-width:88px}
+  }
+  @media (max-width:400px){
+    .brand-name .brand-name-sub{display:none}
+    .acct-label{max-width:62px}
+    .brand-actions{gap:6px}
+    .topbar .brand{gap:8px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .topbar,.brand-mark,.brand .brand-logo,.acct-btn,.lang-seg-btn,.top-nav .nav-link{transition:none}
+    .brand-mark:hover .brand-logo,.acct-btn:hover,.acct-btn:active{transform:none}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <header class="topbar">
-    <div class="brand"><span class="brand-mark"><img class="brand-logo" src="/api/icon?size=192&v=3" alt="" width="28" height="28"><span>WASLA LINKS</span></span><span class="brand-actions"><button class="acct-btn" id="account-btn" type="button"><span data-i18n="account_btn">حسابي</span></button><button class="lang-btn" id="lang-toggle" type="button">🌐 English</button></span></div>
+  <header class="topbar" id="topbar">
+    <div class="brand">
+      <a class="brand-mark" href="#home" aria-label="Wasla Links" data-i18n-aria="brand_home_aria"><img class="brand-logo" src="/api/icon?size=192&v=3" alt="" width="32" height="32"><span class="brand-name">WASLA <span class="brand-name-sub">LINKS</span></span></a>
+      <div class="brand-actions">
+        <button class="acct-btn" id="account-btn" type="button" aria-label="Account" data-i18n-aria="account_btn"><span class="acct-ico" aria-hidden="true">👤</span><span class="acct-label" data-i18n="account_btn">حسابي</span></button>
+        <div class="lang-seg" id="lang-toggle" role="group" aria-label="Language" data-i18n-aria="lang_aria">
+          <button class="lang-seg-btn" type="button" data-lang="ar" aria-pressed="false">عربي</button>
+          <button class="lang-seg-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
     <nav class="top-nav" data-i18n-aria="nav_aria" aria-label="التنقل">
       <a class="nav-link" href="#home" data-page="home"><span class="nav-ico" aria-hidden="true">🏠</span><span data-i18n="nav_home">home</span></a>
       <a class="nav-link" href="#links" data-page="links"><span class="nav-ico" aria-hidden="true">🔗</span><span data-i18n="nav_links">links</span></a>
@@ -665,7 +744,8 @@
   var STRINGS = {
     ar: {
       title: "وصلة — قصّر روابطك",
-      lang_toggle: "🌐 English",
+      brand_home_aria: "وصلة — الصفحة الرئيسية",
+      lang_aria: "لغة الواجهة",
       hero_h1: "رابط طويل؟ قصّره<span class=\"red\">.</span>",
       shorten_title: "تقصير رابط",
       provider_label: "المنصة",
@@ -872,7 +952,8 @@
     },
     en: {
       title: "Wasla — Shorten your links",
-      lang_toggle: "🌐 العربية",
+      brand_home_aria: "Wasla Links — home",
+      lang_aria: "Interface language",
       hero_h1: "Long link? Shorten it<span class=\"red\">.</span>",
       shorten_title: "Shorten a link",
       provider_label: "Provider",
@@ -1978,7 +2059,11 @@
     document.documentElement.lang = LANG;
     document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
     document.title = t("nav_" + currentPage) + " — " + t("title");
-    $("lang-toggle").textContent = t("lang_toggle");
+    document.querySelectorAll("#lang-toggle .lang-seg-btn").forEach(function(b){
+      var on = b.getAttribute("data-lang") === LANG;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
     document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent = t(el.getAttribute("data-i18n")); });
     document.querySelectorAll("[data-i18n-html]").forEach(function(el){ el.innerHTML = t(el.getAttribute("data-i18n-html")); });
     document.querySelectorAll("[data-i18n-placeholder]").forEach(function(el){ el.placeholder = t(el.getAttribute("data-i18n-placeholder")); });
@@ -1999,9 +2084,14 @@
     renderHistory();
     if (window.__waslaRenderAccount) window.__waslaRenderAccount();
   }
-  $("lang-toggle").addEventListener("click", function(){
+  $("lang-toggle").addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest(".lang-seg-btn") : null;
+    if (!btn) return;
+    var next = btn.getAttribute("data-lang");
+    if (next !== "ar" && next !== "en") return;
+    if (next === LANG) return;
     var y = window.scrollY;
-    LANG = LANG === "ar" ? "en" : "ar";
+    LANG = next;
     try { localStorage.setItem("wasla_lang", LANG); } catch(e){}
     notifySync("settings");
     applyLang();
@@ -2009,6 +2099,15 @@
   });
 
   $("account-btn").addEventListener("click", function(){ showPage("account"); });
+
+  /* top bar shadow once the page scrolls under it */
+  (function(){
+    var bar = $("topbar");
+    if (!bar) return;
+    var onScroll = function(){ bar.classList.toggle("scrolled", window.scrollY > 8); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  })();
 
   /* bridge for the Firebase sync module */
   window.WaslaApp = {
@@ -2126,14 +2225,42 @@ function renderAccount(){
   }
   const btn = $("account-btn");
   btn.innerHTML = "";
+  btn.classList.toggle("is-signed-in", signedIn);
   if (signedIn && currentUser.photoURL){
     const img = document.createElement("img");
     img.src = currentUser.photoURL; img.alt = "";
+    img.referrerPolicy = "no-referrer";
     btn.appendChild(img);
+  } else if (signedIn) {
+    const initial = document.createElement("span");
+    initial.className = "acct-ico acct-initial";
+    initial.setAttribute("aria-hidden", "true");
+    initial.textContent = ((currentUser.displayName || currentUser.email || "?").trim().charAt(0) || "?").toUpperCase();
+    btn.appendChild(initial);
+  } else {
+    const ico = document.createElement("span");
+    ico.className = "acct-ico";
+    ico.setAttribute("aria-hidden", "true");
+    ico.textContent = "👤";
+    btn.appendChild(ico);
   }
   const label = document.createElement("span");
-  label.textContent = signedIn ? (currentUser.email || t("account_btn")) : t("account_btn");
+  label.className = "acct-label";
+  label.textContent = signedIn
+    ? (currentUser.displayName || currentUser.email || t("account_btn"))
+    : t("account_btn");
   btn.appendChild(label);
+  if (signedIn){
+    const dot = document.createElement("span");
+    dot.className = "acct-sync-dot";
+    dot.title = t("sync_on");
+    btn.appendChild(dot);
+    btn.title = currentUser.email || "";
+    btn.setAttribute("aria-label", t("account_btn") + (currentUser.email ? " — " + currentUser.email : ""));
+  } else {
+    btn.removeAttribute("title");
+    btn.setAttribute("aria-label", t("account_btn"));
+  }
 }
 window.__waslaRenderAccount = renderAccount;
 
