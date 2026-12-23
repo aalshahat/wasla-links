@@ -372,8 +372,9 @@
     transition:background .2s,box-shadow .2s,border-color .2s}
   .topbar.scrolled{background:rgba(14,14,14,.92);border-color:rgba(255,255,255,.13);
     box-shadow:0 16px 42px rgba(0,0,0,.55)}
-  .topbar .brand{flex-wrap:nowrap;gap:12px;min-height:44px}
-  .brand-mark{text-decoration:none;border-radius:12px;padding:4px 2px;min-width:0;flex:none;
+  .topbar{overflow:visible}
+  .topbar .brand{flex-wrap:nowrap;gap:12px;min-height:44px;min-width:0}
+  .brand-mark{position:static;text-decoration:none;border-radius:12px;padding:4px 2px;min-width:0;flex:none;
     transition:opacity .15s}
   .brand-mark:hover{opacity:.88}
   .brand-mark:hover .brand-logo{transform:rotate(-4deg) scale(1.05)}
@@ -381,8 +382,8 @@
     box-shadow:0 4px 14px rgba(0,0,0,.45);transition:transform .2s}
   .brand-name{font-size:13.5px;font-weight:600;letter-spacing:.16em;color:var(--text);white-space:nowrap}
   .brand-name .brand-name-sub{color:var(--accent)}
-  .brand-actions{flex-wrap:nowrap;gap:8px;margin-inline-start:auto;min-width:0}
-  .acct-btn{height:40px;min-height:40px;padding:0 14px 0 8px;padding-inline:8px 14px;gap:8px;
+  .brand-actions{flex-wrap:nowrap;gap:8px;margin-inline-start:auto;flex:none;min-width:0}
+  .acct-btn{position:relative;min-width:0;flex:none;height:40px;min-height:40px;padding:0 14px 0 8px;padding-inline:8px 14px;gap:8px;
     background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12);font-size:13.5px;max-width:220px;
     transition:border-color .15s,background .15s,transform .15s}
   .acct-btn:hover{border-color:rgba(255,59,48,.65);background:rgba(255,255,255,.07);transform:translateY(-1px)}
@@ -392,7 +393,7 @@
     justify-content:center;background:var(--accent-dim);color:var(--accent);font-size:12.5px;line-height:1}
   .acct-initial{background:var(--accent);color:#fff;font-weight:800;font-family:"Cairo",sans-serif}
   .acct-btn img{width:24px;height:24px;flex:none;object-fit:cover}
-  .acct-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+  .acct-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px;min-width:0;flex:0 1 auto}
   .acct-sync-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ok);
     box-shadow:0 0 0 3px rgba(52,211,153,.18)}
   .lang-seg{display:inline-flex;align-items:center;gap:2px;height:40px;padding:3px;flex:none;
@@ -416,18 +417,20 @@
   @media (max-width:720px){
     .top-nav{display:none}
     .topbar{padding:8px 10px;border-radius:16px}
-    .acct-btn{height:44px;min-height:44px;padding-inline:8px 12px}
-    .lang-seg{height:44px}
-    .lang-seg-btn{height:36px;min-width:44px;padding:0 10px}
+    .topbar .brand{gap:8px}
+    .brand .brand-mark{gap:7px;padding:4px 0}
     .brand .brand-logo{width:30px;height:30px}
     .brand-name{font-size:12px;letter-spacing:.12em}
-    .acct-label{max-width:88px}
-  }
-  @media (max-width:400px){
     .brand-name .brand-name-sub{display:none}
-    .acct-label{max-width:62px}
     .brand-actions{gap:6px}
-    .topbar .brand{gap:8px}
+    /* account = avatar/initial + sync dot only; label stays in aria-label/title */
+    .acct-btn{width:44px;height:44px;min-height:44px;padding:0;gap:0;justify-content:center}
+    .acct-label{display:none}
+    .acct-sync-dot{position:absolute;top:5px;inset-inline-end:5px;
+      box-shadow:0 0 0 2px rgba(16,16,16,.9)}
+    .lang-seg{height:44px;padding:3px}
+    .lang-seg-btn{height:36px;min-width:40px;padding:0 8px;font-size:12.5px}
+    .lang-seg-btn[data-lang="ar"]{font-size:13px}
   }
   @media (prefers-reduced-motion:reduce){
     .topbar,.brand-mark,.brand .brand-logo,.acct-btn,.lang-seg-btn,.top-nav .nav-link{transition:none}
