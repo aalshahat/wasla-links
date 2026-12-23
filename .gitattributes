@@ -1,0 +1,10 @@
+# Make GitHub's Languages bar reflect the real code mix:
+# count the web app's inline JS/CSS inside index.html, ignore generated/vendored noise.
+index.html linguist-language=HTML
+*.dart linguist-language=Dart
+*.js linguist-language=JavaScript
+*.css linguist-language=CSS
+*.kt linguist-language=Kotlin
+*.java linguist-language=Java
+icons/* linguist-generated=true
+app/assets/* linguist-generated=true
