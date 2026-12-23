@@ -1,7 +1,10 @@
-# Languages bar should reflect real hand-written code.
-# api/icon.js is mostly base64 icon data, not real JavaScript.
+# Languages bar: count all hand-written code, exclude generated data.
+*.dart linguist-language=Dart linguist-detectable=true
+*.kt linguist-language=Kotlin linguist-detectable=true
+*.java linguist-language=Java linguist-detectable=true
+*.html linguist-language=HTML linguist-detectable=true
+*.js linguist-language=JavaScript linguist-detectable=true
+*.css linguist-language=CSS linguist-detectable=true
 api/icon.js linguist-generated=true
 icons/* linguist-generated=true
 app/assets/* linguist-generated=true
-*.dart linguist-detectable=true
-*.kt linguist-detectable=true
