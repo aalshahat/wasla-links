@@ -30,6 +30,7 @@ android {
             // signingConfig before publishing to any store.
             signingConfig = signingConfigs.debug
             minifyEnabled = false
+            shrinkResources = false
         }
     }
 }
