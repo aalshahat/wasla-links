@@ -22,7 +22,10 @@ Future<void> shareLink(BuildContext context, String shortUrl) =>
 
 Future<void> openLink(BuildContext context, String url) async {
   final uri = Uri.tryParse(url);
+  // Only web links may open externally — synced history data must never
+  // trigger intent:/file:/javascript: style schemes.
   if (uri == null ||
+      (uri.scheme != "https" && uri.scheme != "http") ||
       !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
     if (context.mounted) showSnack(context, AppStrings.of(context).cantOpen);
   }

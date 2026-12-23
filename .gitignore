@@ -1,0 +1,10 @@
+# Secrets — never commit
+.env
+.env.*
+key.properties
+*.p12
+*.jks
+*.keystore
+*.pem
+*.key
+wasla-signing/
