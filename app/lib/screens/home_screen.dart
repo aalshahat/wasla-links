@@ -96,7 +96,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final s = this.s;
     final recent = widget.state.links.take(3).toList();
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+      padding: const EdgeInsets.fromLTRB(
+          AppSpacing.page, 16, AppSpacing.page, 28),
       children: [
         Text(
           s.welcome,
@@ -110,7 +111,7 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 22),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(AppSpacing.cardPadding),
             child: Form(
               key: _form,
               child: Column(
@@ -157,19 +158,20 @@ class _HomeScreenState extends State<HomeScreen> {
                   Text(s.provider,
                       style: TextStyle(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                  GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 8,
+                    crossAxisSpacing: 8,
+                    childAspectRatio: 3.0,
                     children: [
                       for (final provider in allProviders)
-                        ChoiceChip(
-                          label: Text(provider.displayName),
+                        _ProviderChoice(
+                          label: provider.displayName,
                           selected: _selectedId == provider.id,
-                          avatar: widget.state.keyFor(provider.id) == null
-                              ? const Icon(Icons.key_off_outlined, size: 16)
-                              : const Icon(Icons.check_circle_outline,
-                                  size: 16),
-                          onSelected: (_) =>
+                          hasKey: widget.state.keyFor(provider.id) != null,
+                          onTap: () =>
                               setState(() => _providerId = provider.id),
                         ),
                     ],
@@ -200,19 +202,83 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         if (_result != null) ...[
-          const SizedBox(height: 22),
+          const SizedBox(height: AppSpacing.sectionGap),
           SectionTitle(s.yourShortReady),
           LinkCard(link: _result!),
         ],
         if (recent.isNotEmpty) ...[
-          const SizedBox(height: 26),
+          const SizedBox(height: AppSpacing.sectionGap),
           SectionTitle(s.recentLinks),
-          for (final link in recent) ...[
-            LinkCard(link: link),
-            const SizedBox(height: 12),
+          for (var i = 0; i < recent.length; i++) ...[
+            if (i > 0) const SizedBox(height: AppSpacing.cardGap),
+            LinkCard(link: recent[i]),
           ],
         ],
       ],
+    );
+  }
+}
+
+/// Equal-size provider selector cell (same width/height for all four).
+class _ProviderChoice extends StatelessWidget {
+  const _ProviderChoice({
+    required this.label,
+    required this.selected,
+    required this.hasKey,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final bool hasKey;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected
+          ? AppColors.red.withValues(alpha: 0.16)
+          : AppColors.surface2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(99),
+        side: BorderSide(
+            color: selected ? AppColors.red : AppColors.border),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(99),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                hasKey
+                    ? Icons.check_circle_outline
+                    : Icons.key_off_outlined,
+                size: 16,
+                color: selected
+                    ? AppColors.red
+                    : AppColors.textSecondary,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight:
+                        selected ? FontWeight.w800 : FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

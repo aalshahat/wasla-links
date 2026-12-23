@@ -1,5 +1,8 @@
+import "package:firebase_core/firebase_core.dart";
 import "package:flutter/material.dart";
 import "package:flutter_localizations/flutter_localizations.dart";
+
+import "firebase_options.dart";
 
 import "l10n/app_strings.dart";
 import "screens/home_screen.dart";
@@ -11,8 +14,19 @@ import "services/app_state.dart";
 import "theme/app_theme.dart";
 import "widgets/common.dart";
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Account/sync is optional: with TODO config or any init failure the
+  // app runs local-only instead of crashing.
+  if (DefaultFirebaseOptions.isConfigured) {
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    } catch (_) {
+      // Stay local-only; AppState detects Firebase.apps.isEmpty.
+    }
+  }
   runApp(const WaslaApp());
 }
 
@@ -100,21 +114,32 @@ class _RootShellState extends State<RootShell> {
         return Scaffold(
           appBar: AppBar(
             title: Row(
-              mainAxisSize: MainAxisSize.min,
               children: [
                 const WaslaLogo(size: 34),
                 const SizedBox(width: 10),
-                Text(s.appName,
-                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                Expanded(
+                  child: Text(s.appName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                ),
               ],
             ),
             actions: [
+              IconButton(
+                tooltip: s.account,
+                icon: Icon(_state.signedIn
+                    ? Icons.account_circle
+                    : Icons.account_circle_outlined),
+                onPressed: () => setState(() => _index = 4),
+              ),
               IconButton(
                 tooltip: s.switchLanguage,
                 icon: const Icon(Icons.language_outlined),
                 onPressed: () =>
                     _state.setLanguage(_state.language == "ar" ? "en" : "ar"),
               ),
+              const SizedBox(width: 8),
             ],
           ),
           body: IndexedStack(index: _index, children: pages),

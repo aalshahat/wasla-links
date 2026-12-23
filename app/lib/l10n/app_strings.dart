@@ -87,14 +87,14 @@ class AppStrings {
   // Providers
   String get providersTitle => _p("المنصات والمفاتيح", "Providers & Keys");
   String get providersSub => _p(
-      "كل منصة بتشتغل بمفتاح حسابك الخاص. مفاتيحك محفوظة على جهازك بس، ومبتطلعش براه.",
-      "Each provider works with your own account key. Keys stay on your device only.");
+      "كل منصة بتشتغل بمفتاح حسابك الخاص. سجّل دخولك من الإعدادات عشان مفاتيحك وروابطك تتزامن على حسابك.",
+      "Each provider works with your own account key. Sign in from Settings to sync keys and links to your account.");
   String pasteKeyFirst(String name) =>
       _p("الصق مفتاح $name الأول.", "Paste your $name key first.");
   String needsDomain(String name) => _p("$name محتاج النطاق المرتبط بحسابك.",
       "$name needs the domain linked to your account.");
   String keySaved(String name) =>
-      _p("اتحفظ مفتاح $name على جهازك.", "$name key saved on your device.");
+      _p("اتحفظ مفتاح $name.", "$name key saved.");
   String get pasteKeyToTest =>
       _p("الصق المفتاح الأول عشان نختبره.", "Paste the key first so we can test it.");
   String keyWorks(String name) => _p(
@@ -161,19 +161,100 @@ class AppStrings {
   String get about => _p("عن وصلة", "About Wasla");
   String get version => _p("الإصدار 2.0.0", "Version 2.0.0");
   String get aboutBody => _p(
-      "تطبيق لاختصار الروابط عبر Cuttly وBitly وTinyURL وShort.io، كل منصة بمفتاح حسابك الخاص. مفيش تسجيل دخول: مفاتيحك وروابطك محفوظة على جهازك بس ومبتطلعش براه.",
-      "A link shortener for Cuttly, Bitly, TinyURL and Short.io, each with your own account key. No sign-in: your keys and links stay on your device only.");
-  String get yourData => _p("بياناتك على الجهاز", "Your on-device data");
+      "تطبيق لاختصار الروابط عبر Cuttly وBitly وTinyURL وShort.io، كل منصة بمفتاح حسابك الخاص. اعمل حساب عشان روابطك ومفاتيحك تتزامن وترجعلك على أي جهاز.",
+      "A link shortener for Cuttly, Bitly, TinyURL and Short.io, each with your own account key. Create an account to sync your links and keys across devices.");
+  String get yourData => _p("بياناتك", "Your data");
   String savedLinks(int n) => _p("روابط محفوظة: $n", "Saved links: $n");
   String defaultProviderIs(String name) =>
       _p("المنصة الافتراضية: $name", "Default provider: $name");
   String get clearAll => _p("مسح كل البيانات", "Clear all data");
   String get clearTitle => _p("مسح كل البيانات؟", "Clear all data?");
   String get clearBody => _p(
-      "هنمسح روابطك ومفاتيح المنصات وإعداداتك من الجهاز ده نهائيًا. الروابط نفسها هتفضل شغالة عند المنصات.",
-      "This permanently deletes your links, provider keys and settings from this device. The links themselves keep working at the providers.");
+      "هنمسح روابطك ومفاتيح المنصات وإعداداتك نهائيًا من الجهاز، ومن حسابك لو مسجل دخول. الروابط نفسها هتفضل شغالة عند المنصات.",
+      "This permanently deletes your links, provider keys and settings from this device, and from your account if signed in. The links themselves keep working at the providers.");
   String get clearConfirm => _p("مسح الكل", "Clear all");
-  String get cleared => _p("اتمسحت كل البيانات من الجهاز.", "All data cleared from this device.");
+  String get cleared => _p("اتمسحت كل البيانات.", "All data cleared.");
+  String get contact => _p("تواصل معانا", "Contact");
+  String get contactSub => _p(
+      "تابعنا أو كلّمنا من أي مكان من دول.",
+      "Follow or reach us through any of these.");
+  String get facebook => _p("فيسبوك", "Facebook");
+  String get facebookSub => _p("حساب أحمد الشحات", "Ahmed Al Shahat");
+  String get website => _p("الموقع", "Website");
+  String get github => _p("GitHub", "GitHub");
+  String get githubSub => _p("الكود المفتوح والإصدارات", "Source code & releases");
+  String get showKey => _p("إظهار المفتاح", "Show key");
+  String get hideKey => _p("إخفاء المفتاح", "Hide key");
+
+
+  // Account / sync
+  String get account => _p("الحساب والمزامنة", "Account & Sync");
+  String get accountSub => _p(
+      "اعمل حساب عشان روابطك ومفاتيحك تتحفظ وتتزامن، ولو مسحت التطبيق أو غيّرت موبايلك ترجعلك كلها بتسجيل الدخول.",
+      "Create an account so your links and keys are saved and synced. Reinstall or switch phones, sign in, and everything comes back.");
+  String get email => _p("البريد الإلكتروني", "Email");
+  String get sendMagicLink => _p("ابعت رابط الدخول", "Send magic link");
+  String get sendingLink => _p("بنبعت الرابط...", "Sending link...");
+  String magicLinkSent(String email) => _p(
+      "بعتنا رابط دخول لـ $email. افتحه من نفس الجهاز ده وهتدخل على طول.",
+      "We sent a sign-in link to $email. Open it on this device to sign in.");
+  String get orDivider => _p("أو", "or");
+  String get continueGoogle => _p("المتابعة بحساب Google", "Continue with Google");
+  String get signingIn => _p("بنسجل دخولك...", "Signing you in...");
+  String get signedInAs => _p("مسجل دخولك بـ", "Signed in as");
+  String get signOut => _p("تسجيل الخروج", "Sign out");
+  String get signedOut => _p(
+      "اتسجل خروجك. بياناتك لسه على الجهاز ده، ونسختها محفوظة في حسابك.",
+      "Signed out. Your data stays on this device, and a copy is saved in your account.");
+  String get syncSynced => _p("متزامن مع حسابك ✓", "Synced with your account ✓");
+  String get syncSyncing => _p("بنزامن بياناتك...", "Syncing your data...");
+  String get syncError => _p(
+      "المزامنة وقفت مؤقتًا. بياناتك محفوظة على الجهاز وهتتزامن لما الاتصال يرجع.",
+      "Sync hit a snag. Your data is saved on this device and will sync when the connection is back.");
+  String get syncLocalOnly => _p(
+      "مش مسجل دخول: بياناتك على الجهاز ده بس.",
+      "Not signed in: your data lives on this device only.");
+  String get accountUnavailable => _p(
+      "تسجيل الدخول لسه مش مفعّل في النسخة دي. بياناتك محفوظة على جهازك عادي.",
+      "Sign-in isn't enabled in this build yet. Your data is saved on your device as usual.");
+  String get enterEmail => _p("اكتب بريدك الإلكتروني الأول.", "Enter your email first.");
+  String get invalidEmail =>
+      _p("البريد الإلكتروني ده مش صحيح.", "That email address doesn't look right.");
+
+  String authError(String key) {
+    switch (key) {
+      case "unavailable":
+        return accountUnavailable;
+      case "invalid_email":
+        return invalidEmail;
+      case "email_needed":
+        return _p(
+            "افتح رابط الدخول من نفس الجهاز اللي طلبته منه، أو اطلب رابط جديد من هنا.",
+            "Open the sign-in link on the same device you requested it from, or request a new link here.");
+      case "link_expired":
+        return _p("رابط الدخول انتهت صلاحيته أو اتستخدم قبل كده. اطلب رابط جديد.",
+            "That sign-in link expired or was already used. Request a new one.");
+      case "too_many":
+        return _p("طلبات كتير في وقت قصير. استنى شوية وحاول تاني.",
+            "Too many requests. Wait a bit and try again.");
+      case "network":
+        return _p("معرفناش نوصل للخدمة. اتأكد من اتصالك وحاول تاني.",
+            "Couldn't reach the service. Check your connection and try again.");
+      case "not_enabled":
+        return _p("طريقة الدخول دي لسه مش مفعّلة. جرّب الطريقة التانية.",
+            "This sign-in method isn't enabled yet. Try the other one.");
+      case "different_credential":
+        return _p("الإيميل ده مسجل بطريقة دخول تانية. جرّب الطريقة التانية.",
+            "This email is registered with a different sign-in method. Try the other one.");
+      case "cancelled":
+        return _p("اتلغى تسجيل الدخول.", "Sign-in was cancelled.");
+      case "user_disabled":
+        return _p("الحساب ده موقوف.", "This account has been disabled.");
+      default:
+        return _p("حصلت مشكلة في تسجيل الدخول. حاول تاني.",
+            "Something went wrong signing in. Try again.");
+    }
+  }
 
   // Provider errors (key-based)
   String providerError(String key, {String provider = "", int? code}) {

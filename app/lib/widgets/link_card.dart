@@ -27,7 +27,7 @@ class LinkCard extends StatelessWidget {
     final date = DateFormat("d MMM yyyy", s.lang).format(link.createdAt);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.cardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -41,9 +41,14 @@ class LinkCard extends StatelessWidget {
                 Icon(Icons.touch_app_outlined,
                     size: 16, color: AppColors.textSecondary),
                 const SizedBox(width: 4),
-                Text(s.clicksCount(link.clicks),
-                    style: const TextStyle(color: AppColors.textSecondary)),
-                const Spacer(),
+                Expanded(
+                  child: Text(s.clicksCount(link.clicks),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          const TextStyle(color: AppColors.textSecondary)),
+                ),
+                const SizedBox(width: 8),
                 Text(date,
                     style: const TextStyle(
                         color: AppColors.textSecondary, fontSize: 12)),
@@ -56,18 +61,25 @@ class LinkCard extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: InkWell(
                   onTap: () => openLink(context, link.shortUrl),
-                  child: Text(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    constraints:
+                        const BoxConstraints(minHeight: AppSpacing.touchTarget),
+                    alignment: Alignment.centerLeft,
+                    child: Text(
                     link.shortUrl,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
                       color: AppColors.accent,
                     ),
+                    ),
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 4),
             Directionality(
               textDirection: TextDirection.ltr,
               child: Align(
@@ -83,29 +95,36 @@ class LinkCard extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                _Action(
-                  icon: Icons.copy_outlined,
-                  label: s.copy,
-                  onTap: () =>
-                      copyText(context, link.shortUrl, s.copiedShort),
+                Expanded(
+                  child: _Action(
+                    icon: Icons.copy_outlined,
+                    label: s.copy,
+                    onTap: () =>
+                        copyText(context, link.shortUrl, s.copiedShort),
+                  ),
                 ),
-                _Action(
-                  icon: Icons.share_outlined,
-                  label: s.share,
-                  onTap: () => shareLink(context, link.shortUrl),
+                Expanded(
+                  child: _Action(
+                    icon: Icons.share_outlined,
+                    label: s.share,
+                    onTap: () => shareLink(context, link.shortUrl),
+                  ),
                 ),
-                _Action(
-                  icon: Icons.qr_code_2_outlined,
-                  label: "QR",
-                  onTap: () => _showQr(context),
+                Expanded(
+                  child: _Action(
+                    icon: Icons.qr_code_2_outlined,
+                    label: "QR",
+                    onTap: () => _showQr(context),
+                  ),
                 ),
                 if (onRefreshStats != null)
-                  _Action(
-                    icon: Icons.refresh,
-                    label: s.clicks,
-                    onTap: onRefreshStats!,
+                  Expanded(
+                    child: _Action(
+                      icon: Icons.refresh,
+                      label: s.clicks,
+                      onTap: onRefreshStats!,
+                    ),
                   ),
-                const Spacer(),
                 if (onDelete != null)
                   IconButton(
                     tooltip: s.deleteTooltip,
@@ -147,6 +166,9 @@ class LinkCard extends StatelessWidget {
             Directionality(
               textDirection: TextDirection.ltr,
               child: Text(link.shortUrl,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                   style: const TextStyle(fontWeight: FontWeight.w700)),
             ),
           ],
@@ -182,8 +204,13 @@ class _Action extends StatelessWidget {
     return TextButton.icon(
       onPressed: onTap,
       icon: Icon(icon, size: 18),
-      label: Text(label),
-      style: TextButton.styleFrom(foregroundColor: AppColors.textPrimary),
+      label: Text(label,
+          maxLines: 1, overflow: TextOverflow.ellipsis),
+      style: TextButton.styleFrom(
+        foregroundColor: AppColors.textPrimary,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+      ),
     );
   }
 }

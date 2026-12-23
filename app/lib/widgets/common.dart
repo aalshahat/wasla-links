@@ -53,7 +53,9 @@ class EmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
+              width: 80,
+              height: 80,
+              alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 shape: BoxShape.circle,
@@ -61,7 +63,7 @@ class EmptyState extends StatelessWidget {
               ),
               child: Icon(icon, size: 40, color: AppColors.textSecondary),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
             Text(title,
                 style:
                     const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
@@ -94,26 +96,72 @@ class SectionTitle extends StatelessWidget {
         children: [
           Expanded(
             child: Text(text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style:
                     const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
           ),
-          if (trailing != null) trailing!,
+          if (trailing != null) ...[
+            const SizedBox(width: 12),
+            trailing!,
+          ],
         ],
       ),
     );
   }
 }
 
-/// Wasla logo mark (icon asset in a rounded tile).
+/// Wasla logo mark: the supplied app-icon geometry (white ring
+/// upper-left, red ring lower-right, diagonal connector on black),
+/// painted in code so it always matches the launcher icon and never
+/// depends on a bundled asset.
 class WaslaLogo extends StatelessWidget {
   const WaslaLogo({super.key, this.size = 72});
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(size * 0.22),
-      child: Image.asset("assets/icon/icon.png", width: size, height: size),
+    return Semantics(
+      image: true,
+      label: AppStrings.of(context).appName,
+      child: SizedBox.square(
+        dimension: size,
+        child: CustomPaint(painter: _WaslaLogoPainter()),
+      ),
     );
   }
+}
+
+class _WaslaLogoPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 108; // design space matches the icon vector
+    final tile = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(size.width * 0.22),
+    );
+    canvas.drawRRect(tile, Paint()..color = AppColors.bg);
+    canvas.save();
+    canvas.clipRRect(tile);
+
+    Paint ring(Color color, double stroke) => Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke * s;
+
+    // White ring, then connector behind the red ring (as supplied).
+    canvas.drawCircle(Offset(42 * s, 42 * s), 15.5 * s,
+        ring(Colors.white, 10));
+    canvas.drawLine(
+      Offset(49 * s, 49 * s),
+      Offset(60 * s, 60 * s),
+      ring(Colors.white, 10)..strokeCap = StrokeCap.round,
+    );
+    canvas.drawCircle(
+        Offset(65 * s, 65 * s), 14 * s, ring(AppColors.red, 9.5));
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

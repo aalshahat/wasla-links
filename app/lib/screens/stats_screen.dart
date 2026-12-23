@@ -55,7 +55,8 @@ class _StatsScreenState extends State<StatsScreen> {
       byProvider[link.provider] = (byProvider[link.provider] ?? 0) + 1;
     }
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+      padding: const EdgeInsets.fromLTRB(
+          AppSpacing.page, 16, AppSpacing.page, 28),
       children: [
         Row(
           children: [
@@ -82,15 +83,20 @@ class _StatsScreenState extends State<StatsScreen> {
           style: TextStyle(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 20),
-        Row(
+        IntrinsicHeight(
+          child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(child: _StatCard(label: s.totalClicks, value: NumberFormat.decimalPattern(s.lang).format(totalClicks), icon: Icons.touch_app_outlined)),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpacing.cardGap),
             Expanded(child: _StatCard(label: s.totalLinks, value: NumberFormat.decimalPattern(s.lang).format(links.length), icon: Icons.link)),
           ],
+          ),
         ),
-        const SizedBox(height: 12),
-        Row(
+        const SizedBox(height: AppSpacing.cardGap),
+        IntrinsicHeight(
+          child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
               child: _StatCard(
@@ -99,7 +105,7 @@ class _StatsScreenState extends State<StatsScreen> {
                 icon: Icons.hub_outlined,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpacing.cardGap),
             Expanded(
               child: _StatCard(
                 label: s.avgClicks,
@@ -110,19 +116,26 @@ class _StatsScreenState extends State<StatsScreen> {
               ),
             ),
           ],
+          ),
         ),
         if (byProvider.isNotEmpty) ...[
-          const SizedBox(height: 26),
+          const SizedBox(height: AppSpacing.sectionGap),
           SectionTitle(s.linksByProvider),
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(AppSpacing.cardPadding),
               child: Column(
                 children: [
-                  for (final entry in byProvider.entries) ...[
+                  for (final (index, entry)
+                      in byProvider.entries.indexed) ...[
+                    if (index > 0) const SizedBox(height: 14),
                     Row(
                       children: [
-                        Expanded(child: Text(providerById(entry.key).displayName)),
+                        Expanded(
+                            child: Text(providerById(entry.key).displayName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis)),
+                        const SizedBox(width: 12),
                         Text(s.linksCount(entry.value),
                             style: const TextStyle(
                                 color: AppColors.textSecondary)),
@@ -136,14 +149,13 @@ class _StatsScreenState extends State<StatsScreen> {
                       backgroundColor: AppColors.surfaceVariant,
                       color: AppColors.accent,
                     ),
-                    const SizedBox(height: 14),
                   ],
                 ],
               ),
             ),
           ),
         ],
-        const SizedBox(height: 26),
+        const SizedBox(height: AppSpacing.sectionGap),
         SectionTitle(s.topClicked),
         if (top.isEmpty)
           EmptyState(
@@ -152,9 +164,9 @@ class _StatsScreenState extends State<StatsScreen> {
             subtitle: s.noDataSub,
           )
         else
-          for (final link in top.take(5)) ...[
-            LinkCard(link: link),
-            const SizedBox(height: 12),
+          for (var i = 0; i < top.take(5).length; i++) ...[
+            if (i > 0) const SizedBox(height: AppSpacing.cardGap),
+            LinkCard(link: top[i]),
           ],
       ],
     );
@@ -176,17 +188,21 @@ class _StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(AppSpacing.cardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(icon, color: AppColors.accent),
             const SizedBox(height: 12),
             Text(value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style:
                     const TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
             const SizedBox(height: 2),
             Text(label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: AppColors.textSecondary)),
           ],
         ),

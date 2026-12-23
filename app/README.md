@@ -56,3 +56,31 @@ assets/icon/icon.png   # أيقونة التطبيق 1024×1024
 - توقيع رسمي (keystore) قبل أي نشر على متجر.
 - التحقق من CORS لباقي المنصات على الويب وإضافة وسيط عند الحاجة.
 - إحصائيات Short.io (تحتاج domain id ومضيف statistics.short.io).
+
+## الحساب والمزامنة (Firebase)
+
+تسجيل الدخول اختياري: **Magic Link** على الإيميل أو **Google**. بعد الدخول
+تتزامن الروابط ومفاتيح/نطاقات المنصات والمنصة الافتراضية واللغة إلى
+Firestore (`users/{uid}` + `users/{uid}/links`)، فلو اتمسح التطبيق أو
+اتغيّر الجهاز، تسجيل الدخول يرجّع كل حاجة. بدون دخول (أو بدون إعداد
+Firebase) التطبيق يشتغل محليًا بالكامل زي قبل كده.
+
+### خطوات يدوية متبقية قبل تفعيل الحساب
+
+1. **إعداد Firebase**: أنشئ المشروع، فعّل Authentication (Email link +
+   Google) وFirestore، وحط القيم الحقيقية مكان `TODO_*` في
+   `lib/firebase_options.dart` (أو شغّل `flutterfire configure`).
+2. **Android**: نزّل `google-services.json` وحطه في `android/app/`
+   (مطلوب خصوصًا لدخول Google)، وضيف بصمة **SHA-1** (وSHA-256) لمفتاح
+   التوقيع في إعدادات تطبيق الأندرويد في Firebase Console، وإلا دخول
+   Google هيفشل على الجهاز.
+3. **نطاق الرابط**: ضيف `wasla-links.vercel.app` في Authentication ←
+   Settings ← Authorized domains، وفعّل قالب Email link. الـ
+   intent-filter للرابط موجود في `AndroidManifest.xml`
+   (`autoVerify=false`؛ للتحقق التلقائي App Links لازم ملف
+   `/.well-known/assetlinks.json` على النطاق ببصمة التوقيع).
+4. **قواعد Firestore**: انشر قواعد تقصر كل مستخدم على بياناته:
+   `match /users/{uid}/{document=**} { allow read, write: if request.auth != null && request.auth.uid == uid; }`
+5. **الويب**: دخول Google على الويب يستخدم popup من Firebase Auth؛
+   رابط الإيميل يرجع على `https://wasla-links.vercel.app/` فلازم نسخة
+   الويب تتعامل مع رابط الإكمال أو تفتح التطبيق.

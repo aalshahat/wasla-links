@@ -4,6 +4,7 @@ import "../l10n/app_strings.dart";
 import "../models/short_link.dart";
 import "../providers/provider_registry.dart";
 import "../services/app_state.dart";
+import "../theme/app_theme.dart";
 import "../widgets/common.dart";
 import "../widgets/link_card.dart";
 
@@ -81,11 +82,14 @@ class _LinksScreenState extends State<LinksScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+          padding: const EdgeInsets.fromLTRB(
+              AppSpacing.page, 16, AppSpacing.page, 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(s.myLinksCount(widget.state.links.length),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                       fontSize: 24, fontWeight: FontWeight.w800)),
               const SizedBox(height: 14),
@@ -99,23 +103,26 @@ class _LinksScreenState extends State<LinksScreen> {
               const SizedBox(height: 12),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
+                padding: const EdgeInsetsDirectional.only(end: 4),
                 child: Row(
                   children: [
                     ChoiceChip(
                       label: Text(s.all),
                       selected: _providerFilter == null,
+                      materialTapTargetSize: MaterialTapTargetSize.padded,
                       onSelected: (_) =>
                           setState(() => _providerFilter = null),
                     ),
-                    const SizedBox(width: 8),
                     for (final provider in allProviders) ...[
+                      const SizedBox(width: 8),
                       ChoiceChip(
                         label: Text(provider.displayName),
                         selected: _providerFilter == provider.id,
+                        materialTapTargetSize:
+                            MaterialTapTargetSize.padded,
                         onSelected: (_) =>
                             setState(() => _providerFilter = provider.id),
                       ),
-                      const SizedBox(width: 8),
                     ],
                   ],
                 ),
@@ -133,9 +140,11 @@ class _LinksScreenState extends State<LinksScreen> {
                   onAction: widget.state.links.isEmpty ? widget.onCreate : null,
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                  padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.page, 8, AppSpacing.page, 28),
                   itemCount: links.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  separatorBuilder: (_, __) =>
+                      const SizedBox(height: AppSpacing.cardGap),
                   itemBuilder: (context, i) {
                     final link = links[i];
                     final provider = providerById(link.provider);

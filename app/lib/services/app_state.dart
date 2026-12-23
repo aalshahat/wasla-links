@@ -1,12 +1,23 @@
+import "dart:async";
 import "dart:convert";
 
+import "package:cloud_firestore/cloud_firestore.dart";
+import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/foundation.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
 import "../models/short_link.dart";
+import "auth_service.dart";
 
-/// Central app state. NO accounts, NO cloud: provider keys, the selected
-/// provider and link history live only on this device (shared_preferences).
+enum SyncStatus { localOnly, syncing, synced, error, unavailable }
+
+/// Central app state.
+///
+/// Signed out (or Firebase not configured): everything lives on this
+/// device only (shared_preferences), exactly as before.
+/// Signed in: links, provider keys/domains, default provider and
+/// language sync to Firestore under users/{uid} (+ links subcollection),
+/// so reinstalling / switching device and signing in restores all data.
 class AppState extends ChangeNotifier {
   static const _kLinks = "wasla.links.v1";
   static const _kKeys = "wasla.providerKeys.v1";
@@ -14,12 +25,44 @@ class AppState extends ChangeNotifier {
   static const _kDefault = "wasla.defaultProvider.v1";
   static const _kLang = "wasla_lang";
 
+  final AuthService auth = AuthService();
+
   List<ShortLink> links = const [];
   Map<String, String> _keys = {};
   Map<String, String> _domains = {};
   String defaultProvider = "cuttly";
   String language = "en"; // "ar" | "en"
   bool ready = false;
+
+  // --- account / sync state (for UI) ---
+  String? userEmail;
+  String? userName;
+  String? userPhotoUrl;
+  SyncStatus syncStatus = SyncStatus.localOnly;
+  DateTime? lastSyncAt;
+  String? authErrorKey;
+
+  bool get signedIn => userEmail != null;
+  bool get firebaseAvailable => auth.available;
+
+  String? _uid;
+  bool _merging = false;
+  StreamSubscription<User?>? _authSub;
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _profileSub;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _linksSub;
+
+  FirebaseFirestore? get _db =>
+      auth.available ? FirebaseFirestore.instance : null;
+
+  DocumentReference<Map<String, dynamic>>? get _userDoc {
+    final db = _db;
+    final uid = _uid;
+    if (db == null || uid == null) return null;
+    return db.collection("users").doc(uid);
+  }
+
+  CollectionReference<Map<String, dynamic>>? get _linksCol =>
+      _userDoc?.collection("links");
 
   Future<void> start() async {
     final prefs = await SharedPreferences.getInstance();
@@ -38,8 +81,268 @@ class AppState extends ChangeNotifier {
     defaultProvider = prefs.getString(_kDefault) ?? "cuttly";
     language = prefs.getString(_kLang) == "ar" ? "ar" : "en";
     ready = true;
+    if (!auth.available) syncStatus = SyncStatus.unavailable;
+    notifyListeners();
+
+    if (auth.available) {
+      _authSub = auth.authState.listen(_onAuthChanged);
+      unawaited(auth.startLinkListener(onError: (key) {
+        authErrorKey = key;
+        notifyListeners();
+      }));
+    }
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    _profileSub?.cancel();
+    _linksSub?.cancel();
+    auth.dispose();
+    super.dispose();
+  }
+
+  // ---------------------------------------------------------------- auth
+
+  Future<void> sendMagicLink(String email) => auth.sendMagicLink(email);
+
+  Future<void> signInWithGoogle() => auth.signInWithGoogle();
+
+  Future<void> signOut() async {
+    await auth.signOut();
+    // _onAuthChanged(null) tears down listeners; local data stays.
+  }
+
+  void clearAuthError() {
+    authErrorKey = null;
     notifyListeners();
   }
+
+  Future<void> _onAuthChanged(User? user) async {
+    await _profileSub?.cancel();
+    await _linksSub?.cancel();
+    _profileSub = null;
+    _linksSub = null;
+
+    if (user == null) {
+      _uid = null;
+      userEmail = null;
+      userName = null;
+      userPhotoUrl = null;
+      syncStatus =
+          auth.available ? SyncStatus.localOnly : SyncStatus.unavailable;
+      notifyListeners();
+      return;
+    }
+
+    _uid = user.uid;
+    userEmail = user.email;
+    userName = user.displayName;
+    userPhotoUrl = user.photoURL;
+    authErrorKey = null;
+    notifyListeners();
+
+    await _mergeWithCloud(user);
+    _listenToCloud();
+  }
+
+  // ------------------------------------------------------------ sync core
+
+  /// First sign-in merge: union of local + cloud.
+  /// Links union by shortUrl (newest createdAt wins, clicks = max);
+  /// cloud keys/domains win per provider, local-only ones upload.
+  Future<void> _mergeWithCloud(User user) async {
+    final userDoc = _userDoc;
+    final linksCol = _linksCol;
+    if (userDoc == null || linksCol == null) return;
+    _merging = true;
+    syncStatus = SyncStatus.syncing;
+    notifyListeners();
+    try {
+      final profileSnap = await userDoc.get();
+      final cloud = profileSnap.data() ?? const <String, dynamic>{};
+      final cloudKeys = _stringMap(cloud["keys"]);
+      final cloudDomains = _stringMap(cloud["domains"]);
+
+      _keys = {..._keys, ...cloudKeys};
+      _domains = {..._domains, ...cloudDomains};
+      final cloudProvider = cloud["provider"] as String?;
+      if (cloudProvider != null && cloudProvider.isNotEmpty) {
+        defaultProvider = cloudProvider;
+      }
+      final cloudLang = cloud["language"] as String?;
+      if (cloudLang == "ar" || cloudLang == "en") language = cloudLang!;
+
+      final linksSnap = await linksCol.get();
+      final byUrl = <String, ShortLink>{};
+      void offer(ShortLink link) {
+        final existing = byUrl[link.shortUrl];
+        if (existing == null ||
+            link.createdAt.isAfter(existing.createdAt)) {
+          byUrl[link.shortUrl] = link.copyWith(
+            clicks: link.clicks > (existing?.clicks ?? 0)
+                ? link.clicks
+                : (existing?.clicks ?? link.clicks),
+          );
+        } else if (link.clicks > existing.clicks) {
+          byUrl[link.shortUrl] = existing.copyWith(clicks: link.clicks);
+        }
+      }
+
+      for (final link in links) {
+        offer(link);
+      }
+      for (final doc in linksSnap.docs) {
+        try {
+          offer(ShortLink.fromJson(doc.data()));
+        } catch (_) {
+          // Skip malformed cloud docs rather than failing the merge.
+        }
+      }
+      links = byUrl.values.toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+      await _persist();
+      await _pushProfile(user);
+      final batch = _db!.batch();
+      for (final link in links) {
+        batch.set(linksCol.doc(_linkDocId(link)), link.toJson());
+      }
+      await batch.commit();
+
+      syncStatus = SyncStatus.synced;
+      lastSyncAt = DateTime.now();
+    } catch (_) {
+      syncStatus = SyncStatus.error;
+    } finally {
+      _merging = false;
+      notifyListeners();
+    }
+  }
+
+  void _listenToCloud() {
+    final userDoc = _userDoc;
+    final linksCol = _linksCol;
+    if (userDoc == null || linksCol == null) return;
+
+    _profileSub = userDoc.snapshots().listen((snap) async {
+      if (_merging) return;
+      final data = snap.data();
+      if (data == null) return;
+      final keys = _stringMap(data["keys"]);
+      final domains = _stringMap(data["domains"]);
+      final provider = data["provider"] as String?;
+      final lang = data["language"] as String?;
+      var changed = false;
+      if (!mapEquals(keys, _keys)) {
+        _keys = keys;
+        changed = true;
+      }
+      if (!mapEquals(domains, _domains)) {
+        _domains = domains;
+        changed = true;
+      }
+      if (provider != null && provider.isNotEmpty &&
+          provider != defaultProvider) {
+        defaultProvider = provider;
+        changed = true;
+      }
+      if ((lang == "ar" || lang == "en") && lang != language) {
+        language = lang!;
+        changed = true;
+      }
+      if (changed) {
+        await _persist();
+        lastSyncAt = DateTime.now();
+        notifyListeners();
+      }
+    }, onError: (_) => _markSyncError());
+
+    _linksSub = linksCol.snapshots().listen((snap) async {
+      if (_merging) return;
+      final remote = <ShortLink>[];
+      for (final doc in snap.docs) {
+        try {
+          remote.add(ShortLink.fromJson(doc.data()));
+        } catch (_) {}
+      }
+      remote.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      final same = remote.length == links.length &&
+          remote.every((r) => links.any(
+              (l) => l.shortUrl == r.shortUrl && l.clicks == r.clicks));
+      if (!same) {
+        links = remote;
+        await _persist();
+        lastSyncAt = DateTime.now();
+        notifyListeners();
+      }
+    }, onError: (_) => _markSyncError());
+  }
+
+  void _markSyncError() {
+    if (signedIn) {
+      syncStatus = SyncStatus.error;
+      notifyListeners();
+    }
+  }
+
+  String _linkDocId(ShortLink link) =>
+      base64Url.encode(utf8.encode(link.shortUrl)).replaceAll("=", "");
+
+  Map<String, String> _stringMap(Object? raw) {
+    if (raw is Map) {
+      return raw.map((k, v) => MapEntry(k.toString(), v.toString()))
+        ..removeWhere((_, v) => v.isEmpty);
+    }
+    return {};
+  }
+
+  Future<void> _pushProfile([User? user]) async {
+    final userDoc = _userDoc;
+    if (userDoc == null) return;
+    try {
+      await userDoc.set({
+        "email": user?.email ?? userEmail,
+        "provider": defaultProvider,
+        "language": language,
+        "keys": Map<String, String>.from(_keys)
+          ..removeWhere((_, v) => v.isEmpty),
+        "domains": Map<String, String>.from(_domains)
+          ..removeWhere((_, v) => v.isEmpty),
+        "updatedAt": FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+      if (syncStatus != SyncStatus.syncing) {
+        syncStatus = SyncStatus.synced;
+        lastSyncAt = DateTime.now();
+      }
+    } catch (_) {
+      _markSyncError();
+    }
+  }
+
+  Future<void> _pushLink(ShortLink link) async {
+    final linksCol = _linksCol;
+    if (linksCol == null) return;
+    try {
+      await linksCol.doc(_linkDocId(link)).set(link.toJson());
+      syncStatus = SyncStatus.synced;
+      lastSyncAt = DateTime.now();
+    } catch (_) {
+      _markSyncError();
+    }
+  }
+
+  Future<void> _deleteCloudLink(ShortLink link) async {
+    final linksCol = _linksCol;
+    if (linksCol == null) return;
+    try {
+      await linksCol.doc(_linkDocId(link)).delete();
+    } catch (_) {
+      _markSyncError();
+    }
+  }
+
+  // ------------------------------------------------------------- local io
 
   Map<String, String> _decodeMap(String? raw) {
     if (raw == null) return {};
@@ -71,61 +374,93 @@ class AppState extends ChangeNotifier {
     return (domain == null || domain.isEmpty) ? null : domain;
   }
 
+  // ------------------------------------------------------------ mutations
+  // Every mutation persists locally and writes through to Firestore
+  // when signed in.
+
   Future<ShortLink> addLink(ShortLink link) async {
     final saved = link.copyWith(
         id: DateTime.now().microsecondsSinceEpoch.toString());
     links = [saved, ...links];
     notifyListeners();
     await _persist();
+    await _pushLink(saved);
     return saved;
   }
 
   Future<void> deleteLink(String linkId) async {
+    ShortLink? removed;
+    for (final l in links) {
+      if (l.id == linkId) removed = l;
+    }
     links = links.where((l) => l.id != linkId).toList();
     notifyListeners();
     await _persist();
+    if (removed != null) await _deleteCloudLink(removed);
   }
 
   Future<void> updateClicks(String linkId, int clicks) async {
+    ShortLink? updated;
     links = [
-      for (final l in links) l.id == linkId ? l.copyWith(clicks: clicks) : l
+      for (final l in links)
+        if (l.id == linkId) (updated = l.copyWith(clicks: clicks)) else l
     ];
     notifyListeners();
     await _persist();
+    if (updated != null) await _pushLink(updated!);
   }
 
   Future<void> saveProviderKey(String providerId, String key) async {
     _keys[providerId] = key.trim();
     notifyListeners();
     await _persist();
+    await _pushProfile();
   }
 
   Future<void> deleteProviderKey(String providerId) async {
     _keys.remove(providerId);
     notifyListeners();
     await _persist();
+    await _pushProfile();
   }
 
   Future<void> saveProviderDomain(String providerId, String domain) async {
     _domains[providerId] = domain.trim();
     notifyListeners();
     await _persist();
+    await _pushProfile();
   }
 
   Future<void> setDefaultProvider(String providerId) async {
     defaultProvider = providerId;
     notifyListeners();
     await _persist();
+    await _pushProfile();
   }
 
   Future<void> setLanguage(String lang) async {
     language = lang == "en" ? "en" : "ar";
     notifyListeners();
     await _persist();
+    await _pushProfile();
   }
 
-  /// Wipes links, keys and settings from this device (language is kept).
+  /// Wipes links, keys and settings (language kept). When signed in the
+  /// cloud copy is wiped too, otherwise sync would restore everything.
   Future<void> clearAllData() async {
+    final linksCol = _linksCol;
+    if (linksCol != null) {
+      try {
+        final snap = await linksCol.get();
+        final batch = _db!.batch();
+        for (final doc in snap.docs) {
+          batch.delete(doc.reference);
+        }
+        await batch.commit();
+      } catch (_) {
+        _markSyncError();
+      }
+    }
     links = const [];
     _keys = {};
     _domains = {};
@@ -136,5 +471,6 @@ class AppState extends ChangeNotifier {
     await prefs.remove(_kKeys);
     await prefs.remove(_kDomains);
     await prefs.remove(_kDefault);
+    await _pushProfile();
   }
 }
