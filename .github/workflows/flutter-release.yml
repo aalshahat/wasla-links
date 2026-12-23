@@ -1,0 +1,57 @@
+name: Build Flutter APK and Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. v2.0.0)"
+        required: true
+        default: "v2.0.0"
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Fill missing platform scaffolding
+        run: |
+          flutter create --org com.aalshahat --project-name wasla_links /tmp/scaffold/wasla_links
+          cp -rn /tmp/scaffold/wasla_links/android/. app/android/ || true
+          cp -rn /tmp/scaffold/wasla_links/web/. app/web/ || true
+      - name: Install dependencies
+        working-directory: app
+        run: flutter pub get
+      - name: Analyze
+        working-directory: app
+        run: flutter analyze --no-fatal-infos || true
+      - name: Build APK (release, debug signing)
+        working-directory: app
+        run: flutter build apk --release
+      - name: Rename APK
+        run: |
+          VERSION="${{ github.event.inputs.version || github.ref_name }}"
+          cp app/build/app/outputs/flutter-apk/app-release.apk "wasla-links-${VERSION}.apk"
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.VERSION }}
+          name: وصلة ${{ env.VERSION }}
+          body: |
+            نسخة أندرويد من تطبيق وصلة لاختصار الروابط (Flutter).
+            حمّل ملف APK وثبّته على موبايلك.
+          files: wasla-links-${{ env.VERSION }}.apk
