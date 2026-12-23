@@ -38,6 +38,20 @@ jobs:
       - name: Analyze
         working-directory: app
         run: flutter analyze --no-fatal-infos || true
+      - name: Set up release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > app/android/wasla-release.p12
+          cat > app/android/key.properties <<EOF
+          storePassword=$KEYSTORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=../wasla-release.p12
+          EOF
       - name: Build APK (release, debug signing)
         working-directory: app
         run: flutter build apk --release
