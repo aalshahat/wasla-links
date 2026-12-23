@@ -186,6 +186,10 @@ class _ProviderCardState extends State<_ProviderCard> {
             const SizedBox(height: 10),
             Text(s.keyHint(provider.id),
                 style: const TextStyle(color: AppColors.textSecondary)),
+            const SizedBox(height: 6),
+            Text(s.providerLimits(provider.id),
+                style: const TextStyle(
+                    color: AppColors.textSecondary, fontSize: 13)),
             const SizedBox(height: 14),
             TextField(
               controller: _key,

@@ -63,7 +63,7 @@ class TinyUrlProvider extends ShortenerProvider {
       throw const ProviderException("alias_taken");
     }
     throw ProviderException(
-      ShortenerProvider.httpErrorKey(res.statusCode),
+      ShortenerProvider.bodyErrorKey(res.statusCode, res.body, usedAlias: alias != null && alias.isNotEmpty),
       providerName: displayName,
       statusCode: res.statusCode,
     );

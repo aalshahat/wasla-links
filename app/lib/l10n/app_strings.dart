@@ -141,6 +141,50 @@ class AppStrings {
     }
   }
 
+  /// Verified free-plan limits per provider (official pricing/help, Dec 2026).
+  String providerLimits(String providerId) {
+    switch (providerId) {
+      case "bitly":
+        return _p(
+            "المجاني: 5 روابط و3 أسماء مخصصة بس في الشهر، والروابط ممكن يظهر عليها إعلان، والإحصائيات والدومين الخاص مدفوعين. كل رابط بيتحسب من الـ5.",
+            "Free: only 5 links and 3 custom names per month, free links may show an ad, and analytics plus branded domains are paid. Every link counts toward the 5.");
+      case "tinyurl":
+        return _p(
+            "المجاني: 30 رابط في الشهر، الاسم المخصص متاح، والروابط مش بتنتهي. مفيش إحصائيات ولا تعديل/حذف ولا دومين خاص في المجاني.",
+            "Free: 30 links per month, custom aliases included, links never expire. No analytics, editing/deleting, or custom domain on free.");
+      case "shortio":
+        return _p(
+            "المجاني: 1000 رابط إجمالًا طول عمر الحساب (مش كل شهر)، 5 دومينات، وإحصائيات لحد 50 ألف نقرة شهريًا. لازم دومين مفعّل، وانتهاء الروابط مدفوع.",
+            "Free: 1,000 links total over the account's life (not per month), 5 domains, stats up to 50k tracked clicks/month. Activated domain required; link expiration is paid.");
+      default:
+        return _p(
+            "المجاني: 30 رابط و3 أسماء مخصصة بس في الشهر (بيتصفّروا أول الشهر)، 3 طلبات API في الدقيقة، وإحصائيات آخر 30 يوم.",
+            "Free: 30 links and only 3 custom names per month (reset on the 1st), 3 API requests/minute, 30 days of analytics.");
+    }
+  }
+
+  /// Inline warning shown while typing a custom alias.
+  String aliasLimitHint(String providerId) {
+    switch (providerId) {
+      case "bitly":
+        return _p(
+            "⚠️ الاسم ده هيتحسب من حد Bitly المجاني: 3 أسماء بس في الشهر (و5 روابط شهرية).",
+            "⚠️ This name counts toward Bitly's free limit: only 3 custom names/month (and 5 links/month).");
+      case "tinyurl":
+        return _p(
+            "الاسم المخصص متاح في TinyURL المجاني، والرابط بيتحسب من 30 رابط في الشهر.",
+            "Custom aliases are included on TinyURL free; this counts toward 30 links/month.");
+      case "shortio":
+        return _p(
+            "الرابط بيتحسب من حد Short.io المجاني: 1000 رابط إجمالًا طول عمر الحساب.",
+            "This counts toward Short.io's free limit: 1,000 links total over the account's life.");
+      default:
+        return _p(
+            "⚠️ الاسم ده هيتحسب من حد Cuttly المجاني: 3 أسماء مخصصة بس في الشهر (بيتصفّر أول الشهر).",
+            "⚠️ This name counts toward Cuttly's free limit: only 3 custom names/month (resets on the 1st).");
+    }
+  }
+
   // Stats
   String get statsTitle => _p("الإحصائيات", "Statistics");
   String get refreshTooltip =>
@@ -309,8 +353,17 @@ class AppStrings {
         return _p("الرابط ده من نطاق محظور عند Cuttly.",
             "This link is from a domain blocked by Cuttly.");
       case "cuttly_limit":
-        return _p("وصلت لحد طلبات خطتك في Cuttly. استنى دقيقة وحاول تاني.",
-            "You hit your Cuttly plan's request limit. Wait a minute and try again.");
+        return _p(
+            "وصلت لحد خطتك في Cuttly الشهر ده (المجاني: 30 رابط و3 أسماء مخصصة). الحد بيتصفّر أول الشهر، أو سيب الاسم المخصص فاضي لو المشكلة فيه.",
+            "You hit your Cuttly plan limit this month (free: 30 links, 3 custom names). It resets on the 1st — or leave the custom name empty if that is the limit you hit.");
+      case "plan_limit":
+        return _p(
+            "وصلت لحد خطتك المجانية في $provider الشهر ده. الحد بيتصفّر أول الشهر الجاي، أو راجع خطتك عند المنصة.",
+            "You hit your free-plan limit on $provider this month. It resets on the 1st, or check your plan at the provider.");
+      case "alias_limit":
+        return _p(
+            "وصلت لحد الأسماء المخصصة في خطتك المجانية على $provider (3 في الشهر، بيتصفّر أول الشهر). سيب الاسم فاضي عشان تقصّر باسم تلقائي.",
+            "You hit the custom-name limit of your free $provider plan (3/month, resets on the 1st). Leave the name empty to shorten with an automatic name.");
       case "cuttly_rejected":
         return _p("Cuttly رفض الطلب. اتأكد من الرابط والمفتاح وحاول تاني.",
             "Cuttly rejected the request. Check the link and key and try again.");

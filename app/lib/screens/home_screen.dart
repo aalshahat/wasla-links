@@ -32,6 +32,12 @@ class _HomeScreenState extends State<HomeScreen> {
   ShortLink? _result;
 
   @override
+  void initState() {
+    super.initState();
+    _alias.addListener(() => setState(() {}));
+  }
+
+  @override
   void dispose() {
     _url.dispose();
     _alias.dispose();
@@ -143,6 +149,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     decoration: InputDecoration(
                       labelText: s.customAlias,
                       hintText: "my-link",
+                      helperText: _alias.text.trim().isEmpty
+                          ? null
+                          : s.aliasLimitHint(_selectedId),
+                      helperMaxLines: 3,
                       prefixIcon: const Icon(Icons.badge_outlined),
                     ),
                     validator: (v) {

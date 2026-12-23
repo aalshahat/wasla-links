@@ -9,7 +9,7 @@ import "shortener_provider.dart";
 /// POST https://api-ssl.bitly.com/v4/shorten
 ///   Authorization: Bearer TOKEN, JSON {"long_url": "...", "domain": "bit.ly"}
 ///   -> {"link": "https://bit.ly/xxxx", "id": "bit.ly/xxxx", ...}
-/// Custom back-half needs POST /v4/bitlinks with "keyword" (paid plans).
+/// Custom back-half uses POST /v4/bitlinks with "keyword" (free: 3/month).
 /// Stats: GET /v4/bitlinks/{id}/clicks/summary -> {"total_clicks": n}
 ///
 /// CORS note (web): Bitly's API is not documented as browser-CORS friendly;
@@ -64,7 +64,7 @@ class BitlyProvider extends ShortenerProvider {
       );
     }
     throw ProviderException(
-      ShortenerProvider.httpErrorKey(res.statusCode),
+      ShortenerProvider.bodyErrorKey(res.statusCode, res.body, usedAlias: useKeyword),
       providerName: displayName,
       statusCode: res.statusCode,
     );

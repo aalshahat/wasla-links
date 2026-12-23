@@ -90,5 +90,20 @@ abstract class ShortenerProvider {
     }
   }
 
+  /// Maps an error response body to a limit-aware key when the provider
+  /// says a plan/quota limit was hit; otherwise falls back to HTTP mapping.
+  static String bodyErrorKey(int statusCode, String body,
+      {bool usedAlias = false}) {
+    final msg = body.toLowerCase();
+    final limitHit = statusCode == 402 ||
+        msg.contains("limit") ||
+        msg.contains("quota") ||
+        msg.contains("exceeded") ||
+        msg.contains("monthly") ||
+        msg.contains("upgrade");
+    if (limitHit) return usedAlias ? "alias_limit" : "plan_limit";
+    return httpErrorKey(statusCode);
+  }
+
   static const networkErrorKey = "network";
 }

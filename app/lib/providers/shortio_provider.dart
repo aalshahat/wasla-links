@@ -77,7 +77,7 @@ class ShortIoProvider extends ShortenerProvider {
       throw const ProviderException("alias_taken_domain");
     }
     throw ProviderException(
-      ShortenerProvider.httpErrorKey(res.statusCode),
+      ShortenerProvider.bodyErrorKey(res.statusCode, res.body, usedAlias: alias != null && alias.isNotEmpty),
       providerName: displayName,
       statusCode: res.statusCode,
     );

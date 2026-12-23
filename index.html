@@ -755,6 +755,8 @@
       network: "معرفناش نوصل للمنصة. اتأكد من اتصالك بالإنترنت وحاول تاني — ولو المشكلة فضلت موجودة، جرّب من متصفح تاني.",
       err_invalid_key: "مفتاح {name} مش صحيح أو ملوش صلاحية. اتأكد إنك نسخته كامل من حسابك.",
       err_rate: "وصلت لحد طلبات {name} في خطتك. استنى شوية وحاول تاني، أو راجع خطتك.",
+      err_plan_limit: "وصلت لحد خطتك المجانية في {name} الشهر ده. الحد بيتصفّر أول الشهر الجاي، أو راجع خطتك في حسابك عند المنصة.",
+      err_alias_limit: "وصلت لحد الأسماء المخصصة في خطتك المجانية على {name} (3 في الشهر، بيتصفّر أول الشهر). سيب الاسم فاضي عشان تقصّر باسم تلقائي، أو استنى الشهر الجاي.",
       err_alias_taken: "الاسم المخصص ده مستخدم قبل كده أو مش متاح في خطتك. جرّب اسم تاني أو سيبه فاضي.",
       err_domain_bad: "الدومين اللي دخلته مش مفعّل في حسابك على {name}. اتأكد منه أو سيبه فاضي لو اختياري.",
       err_rejected: "{name} رفض الطلب. اتأكد من الرابط والاسم المخصص والدومين وحاول تاني.",
@@ -775,7 +777,7 @@
       cuttly_4: "مفتاح Cuttly مش صحيح. اتأكد إنك نسخته كامل من صفحة Edit Account في حسابك.",
       cuttly_5: "الرابط معداش التحقق — ممكن يكون فيه حروف غير صالحة. راجعه وحاول تاني.",
       cuttly_6: "الدومين ده محظور عند Cuttly ومش هيتقصّر.",
-      cuttly_8: "وصلت لحد الروابط الشهري في خطتك. راجع خطتك في حساب Cuttly أو استنى الشهر الجاي.",
+      cuttly_8: "وصلت لحد خطتك في Cuttly الشهر ده (المجانية: 30 رابط و3 أسماء مخصصة في الشهر). الحد بيتصفّر أول الشهر الجاي، أو سيب الاسم المخصص فاضي لو المشكلة فيه.",
       cuttly_rate: "وصلت لحد طلبات الـ API في خطتك (المجانية 3 طلبات في الدقيقة). استنى دقيقة وحاول تاني.",
       cuttly_no_domain: "معندكش دومين خاص مفعّل في حسابك، أو الدومين مش مملوك ليك. اقفل خيار «الدومين الخاص» أو فعّل دومين من حساب Cuttly الأول (بيحتاج خطة مدفوعة).",
       cuttly_expired: "اشتراكك انتهى أو وصلت لحد التقصير في خطتك. راجع خطتك في حساب Cuttly.",
@@ -804,22 +806,22 @@
       clear_confirm: "متأكد؟ اضغط تاني للمسح",
       history_cleared_toast: "اتمسح السجل",
       prov_cuttly_tag: "إحصائيات مفصلة",
-      prov_cuttly_alias_hint: "حروف وأرقام و - _ ! بس، وميخلصش بـ -stats. سيبه فاضي و Cuttly هيختار اسم تلقائي.",
+      prov_cuttly_alias_hint: "حروف وأرقام و - _ ! بس، وميخلصش بـ -stats. سيبه فاضي و Cuttly هيختار اسم تلقائي من غير ما يستهلك من حد الأسماء.",
       prov_cuttly_key_sub: "هتلاقي مفتاحك في حساب Cuttly من صفحة Edit Account — الخطوات تحت في قسم المساعدة.",
       prov_cuttly_help1: "اعمل حساب أو سجل دخولك على cutt.ly — الـ API متاح للحسابات المسجلة.",
       prov_cuttly_help2: "افتح صفحة Edit Account من إعدادات حسابك.",
       prov_cuttly_help3: "هتلاقي هناك API Key الخاص بيك، انسخه زي ما هو.",
       prov_cuttly_help4: "ارجع هنا والصقه في خانة المفتاح واضغط حفظ، وبعدها قصّر براحتك.",
-      prov_cuttly_note: "ملحوظة: خطة Cuttly المجانية ليها حد لطلبات الـ API (3 طلبات في الدقيقة)، فلو ظهرت رسالة حد الطلبات استنى دقيقة وكمل.",
+      prov_cuttly_note: "حدود المجاني في Cuttly: 30 رابط و3 أسماء مخصصة بس في الشهر (بيتصفّروا أول الشهر)، و3 طلبات API في الدقيقة، وإحصائيات آخر 30 يوم. كل اسم مخصص بيتحسب من الـ3، فخليه للروابط المهمة.",
       prov_bitly_tag: "الأشهر عالميًا",
-      prov_bitly_alias_hint: "الاسم المخصص (keyword) بيحتاج خطة مدفوعة في Bitly غالبًا. سيبه فاضي و Bitly هيختار اسم تلقائي.",
+      prov_bitly_alias_hint: "الاسم المخصص متاح في المجاني بس بحد 3 في الشهر. سيبه فاضي و Bitly هيختار اسم تلقائي من غير ما يستهلك من الحد.",
       prov_bitly_domain_hint: "اختياري: دومينك الخاص المفعّل في Bitly بدل bit.ly. سيبه فاضي للافتراضي.",
       prov_bitly_key_sub: "هتلاقي التوكن في حساب Bitly من Settings ثم API — الخطوات تحت في قسم المساعدة.",
       prov_bitly_help1: "سجل دخولك على bitly.com وافتح Settings من صورتك فوق.",
       prov_bitly_help2: "ادخل قسم API واكتب كلمة سر حسابك لو اتطلبت.",
       prov_bitly_help3: "انسخ الـ Access Token اللي هيظهرلك.",
       prov_bitly_help4: "ارجع هنا والصقه في خانة المفتاح واضغط حفظ، وبعدها قصّر براحتك.",
-      prov_bitly_note: "ملحوظة: الاسم المخصص والدومين الخاص في Bitly بيحتاجوا خطط مدفوعة، والتقصير العادي شغال بالمجان ضمن حد الخطة.",
+      prov_bitly_note: "حدود المجاني في Bitly: 5 روابط و3 أسماء مخصصة بس في الشهر، والروابط المجانية ممكن يظهر عليها إعلان، وإحصائيات النقرات والدومين الخاص مدفوعين. كل رابط — حتى التجريبي — بيتحسب من الـ5.",
       prov_tinyurl_tag: "بسيط وسريع",
       prov_tinyurl_alias_hint: "حروف وأرقام و - _ بس. سيبه فاضي و TinyURL هيختار اسم تلقائي.",
       prov_tinyurl_domain_hint: "اختياري: سيبه فاضي وهيستخدم tinyurl.com، أو اكتب دومين تابع لحسابك.",
@@ -828,7 +830,7 @@
       prov_tinyurl_help2: "من لوحة التحكم اعمل API Token جديد.",
       prov_tinyurl_help3: "انسخ التوكن زي ما هو.",
       prov_tinyurl_help4: "ارجع هنا والصقه في خانة المفتاح واضغط حفظ، وبعدها قصّر براحتك.",
-      prov_tinyurl_note: "ملحوظة: إحصائيات النقرات في TinyURL مدفوعة، فمش هتظهر هنا. التقصير نفسه شغال عادي.",
+      prov_tinyurl_note: "حدود المجاني في TinyURL: 30 رابط في الشهر، والاسم المخصص متاح من غير حد منفصل معروف، والروابط مش بتنتهي. لكن مفيش إحصائيات نقرات ولا تعديل أو حذف أو دومين خاص في المجاني.",
       prov_shortio_tag: "دومينك الخاص",
       prov_shortio_prefix: "دومينك/",
       prov_shortio_alias_hint: "الاسم اللي هيظهر بعد دومينك. سيبه فاضي و Short.io هيختار اسم تلقائي.",
@@ -838,7 +840,11 @@
       prov_shortio_help2: "افتح Integrations وبعدين API واعمل Secret Key جديد.",
       prov_shortio_help3: "انسخ المفتاح، واكتب دومينك المفعّل في خانة الدومين هنا.",
       prov_shortio_help4: "اضغط حفظ، وبعدها قصّر براحتك على دومينك.",
-      prov_shortio_note: "ملحوظة: Short.io بيشتغل على دومينك الخاص، فمن غير دومين مفعّل في حسابك التقصير مش هيكمل.",
+      prov_shortio_note: "حدود المجاني في Short.io: 1000 رابط إجمالًا طول عمر الحساب (مش كل شهر، وروابط الـ API بتتحسب منها)، و5 دومينات خاصة، وإحصائيات لحد 50 ألف نقرة في الشهر. لازم دومين مفعّل في حسابك، وانتهاء الروابط ميزة مدفوعة.",
+      alias_limit_cuttly: "⚠️ الاسم المخصص ده هيتحسب من حد Cuttly المجاني: 3 أسماء بس في الشهر (بيتصفّر أول الشهر).",
+      alias_limit_bitly: "⚠️ الاسم المخصص ده هيتحسب من حد Bitly المجاني: 3 أسماء بس في الشهر، وكل رابط بيتحسب من 5 روابط شهرية.",
+      alias_limit_tinyurl: "الاسم المخصص متاح في TinyURL المجاني، والرابط بيتحسب من حد 30 رابط في الشهر.",
+      alias_limit_shortio: "الاسم ده على دومينك، والرابط بيتحسب من حد Short.io المجاني: 1000 رابط إجمالًا طول عمر الحساب.",
       nav_aria: "التنقل بين الصفحات",
       nav_home: "الرئيسية",
       nav_links: "روابطي",
@@ -956,6 +962,8 @@
       network: "We couldn't reach the provider. Check your internet connection and try again — if it persists, try another browser.",
       err_invalid_key: "Your {name} key is invalid or lacks permission. Make sure you copied it in full from your account.",
       err_rate: "You've hit the {name} request limit for your plan. Wait a bit and try again, or check your plan.",
+      err_plan_limit: "You've hit your free-plan limit on {name} for this month. It resets on the 1st of next month, or check your plan in your provider account.",
+      err_alias_limit: "You've hit the custom-name limit of your free {name} plan (3 per month, resets on the 1st). Leave the name empty to shorten with an automatic name, or wait for next month.",
       err_alias_taken: "That custom name is already taken or not available on your plan. Try another name or leave it empty.",
       err_domain_bad: "The domain you entered isn't activated in your {name} account. Check it, or leave it empty if it's optional.",
       err_rejected: "{name} rejected the request. Check the URL, custom name and domain, then try again.",
@@ -976,7 +984,7 @@
       cuttly_4: "Your Cuttly key is invalid. Make sure you copied it in full from the Edit Account page in your account.",
       cuttly_5: "The link didn't pass validation — it may contain invalid characters. Review it and try again.",
       cuttly_6: "That domain is blocked by Cuttly and can't be shortened.",
-      cuttly_8: "You've reached your plan's monthly link limit. Check your plan in your Cuttly account or wait for next month.",
+      cuttly_8: "You've hit your Cuttly plan limit this month (free: 30 links and 3 custom names per month). It resets on the 1st — or leave the custom name empty if that is the limit you hit.",
       cuttly_rate: "You've hit your plan's API request limit (free plan: 3 requests per minute). Wait a minute and try again.",
       cuttly_no_domain: "You don't have an activated branded domain in your account, or the domain isn't yours. Turn off “branded domain” or activate a domain in your Cuttly account first (requires a paid plan).",
       cuttly_expired: "Your subscription expired or you've hit your plan's shortening limit. Check your plan in your Cuttly account.",
@@ -1005,22 +1013,22 @@
       clear_confirm: "Sure? Click again to clear",
       history_cleared_toast: "History cleared",
       prov_cuttly_tag: "Detailed statistics",
-      prov_cuttly_alias_hint: "Letters, numbers and - _ ! only, and it must not end with -stats. Leave empty and Cuttly will pick a name automatically.",
+      prov_cuttly_alias_hint: "Letters, numbers and - _ ! only, and it must not end with -stats. Leave empty and Cuttly picks a name automatically without using your custom-name allowance.",
       prov_cuttly_key_sub: "You'll find your key in your Cuttly account on the Edit Account page — steps are in the help section below.",
       prov_cuttly_help1: "Create an account or sign in at cutt.ly — the API is available for registered accounts.",
       prov_cuttly_help2: "Open the Edit Account page from your account settings.",
       prov_cuttly_help3: "You'll find your API Key there — copy it exactly as shown.",
       prov_cuttly_help4: "Come back here, paste it in the key field, hit save, and start shortening.",
-      prov_cuttly_note: "Note: Cuttly's free plan has an API request limit (3 requests per minute), so if you see a rate-limit message, wait a minute and continue.",
+      prov_cuttly_note: "Cuttly free limits: 30 links and only 3 custom names per month (reset on the 1st), 3 API requests per minute, and 30 days of analytics. Every custom name counts toward the 3 — save them for important links.",
       prov_bitly_tag: "The global favorite",
-      prov_bitly_alias_hint: "A custom name (keyword) usually requires a paid Bitly plan. Leave empty and Bitly will pick a name automatically.",
+      prov_bitly_alias_hint: "Custom names are included free but limited to 3 per month. Leave empty and Bitly picks a name automatically without using that allowance.",
       prov_bitly_domain_hint: "Optional: your branded domain activated in Bitly instead of bit.ly. Leave empty for the default.",
       prov_bitly_key_sub: "You'll find the token in your Bitly account under Settings, then API — steps are in the help section below.",
       prov_bitly_help1: "Sign in at bitly.com and open Settings from your avatar at the top.",
       prov_bitly_help2: "Go to the API section and enter your account password if asked.",
       prov_bitly_help3: "Copy the Access Token shown to you.",
       prov_bitly_help4: "Come back here, paste it in the key field, hit save, and start shortening.",
-      prov_bitly_note: "Note: custom names and branded domains on Bitly require paid plans; regular shortening works for free within your plan limit.",
+      prov_bitly_note: "Bitly free limits: only 5 links and 3 custom names per month, free links may show an ad, and click analytics plus branded domains are paid. Every link — even a test — counts toward the 5.",
       prov_tinyurl_tag: "Simple and fast",
       prov_tinyurl_alias_hint: "Letters, numbers and - _ only. Leave empty and TinyURL will pick a name automatically.",
       prov_tinyurl_domain_hint: "Optional: leave empty to use tinyurl.com, or enter a domain linked to your account.",
@@ -1029,7 +1037,7 @@
       prov_tinyurl_help2: "From the dashboard, create a new API Token.",
       prov_tinyurl_help3: "Copy the token exactly as shown.",
       prov_tinyurl_help4: "Come back here, paste it in the key field, hit save, and start shortening.",
-      prov_tinyurl_note: "Note: click statistics on TinyURL are paid, so they won't show here. Shortening itself works normally.",
+      prov_tinyurl_note: "TinyURL free limits: 30 links per month, custom aliases included with no separate known cap, and links never expire. But there is no click analytics, editing, deleting, or custom domain on free.",
       prov_shortio_tag: "Your own domain",
       prov_shortio_prefix: "yourdomain/",
       prov_shortio_alias_hint: "The name that will appear after your domain. Leave empty and Short.io will pick a name automatically.",
@@ -1039,7 +1047,11 @@
       prov_shortio_help2: "Open Integrations, then API, and create a new Secret Key.",
       prov_shortio_help3: "Copy the key, and enter your activated domain in the domain field here.",
       prov_shortio_help4: "Hit save, then start shortening on your own domain.",
-      prov_shortio_note: "Note: Short.io works on your own domain, so without an activated domain in your account shortening won't go through.",
+      prov_shortio_note: "Short.io free limits: 1,000 links total over the life of the account (not per month, API links included), 5 custom domains, and stats for up to 50,000 tracked clicks per month. An activated domain is required, and link expiration is paid.",
+      alias_limit_cuttly: "⚠️ This custom name counts toward Cuttly's free limit: only 3 custom names per month (resets on the 1st).",
+      alias_limit_bitly: "⚠️ This custom name counts toward Bitly's free limit: only 3 custom names per month, and every link counts toward 5 links/month.",
+      alias_limit_tinyurl: "Custom aliases are included on TinyURL free; this link counts toward 30 links per month.",
+      alias_limit_shortio: "This name sits on your domain; the link counts toward Short.io's free limit of 1,000 links total over the account's life.",
       nav_aria: "Page navigation",
       nav_home: "Home",
       nav_links: "My Links",
@@ -1286,10 +1298,16 @@
   }
   function networkMsg(){ return t("network"); }
 
-  function providerError(pid, r){
+  function providerError(pid, r, usedAlias){
     var name = PROVIDERS[pid].name;
     var d = r.data || {};
-    var msg = String(d.message || d.description || d.error || "").toLowerCase();
+    var msg = String(d.message || d.description || d.error || (Array.isArray(d.errors) ? d.errors.join(" ") : "") || r.text || "").toLowerCase();
+    var limitHit = r.httpStatus === 402 || msg.indexOf("limit") !== -1 || msg.indexOf("quota") !== -1 ||
+      msg.indexOf("exceeded") !== -1 || msg.indexOf("monthly") !== -1 || msg.indexOf("upgrade") !== -1;
+    if (limitHit && usedAlias && (pid === "cuttly" || pid === "bitly"))
+      return t("err_alias_limit", { name: name });
+    if (limitHit)
+      return t("err_plan_limit", { name: name });
     if (r.httpStatus === 401 || r.httpStatus === 403 || msg.indexOf("unauthor") !== -1 || msg.indexOf("invalid") !== -1 && msg.indexOf("token") !== -1)
       return t("err_invalid_key", { name: name });
     if (r.httpStatus === 429 || msg.indexOf("too many") !== -1 || msg.indexOf("rate") !== -1)
@@ -1335,7 +1353,7 @@
   function refreshProviderUI(){
     var pid = getProvider(), p = PROVIDERS[pid];
     $("alias-prefix").textContent = p.aliasPrefix || t("prov_" + pid + "_prefix");
-    $("alias-hint").textContent = t("prov_" + pid + "_alias_hint");
+    refreshAliasHint();
     $("branded-row").style.display = p.brandedToggle ? "" : "none";
     $("key-provider-name").textContent = p.name;
     $("key-sub").textContent = t("prov_" + pid + "_key_sub") + t("each_provider_note");
@@ -1356,6 +1374,13 @@
     refreshKeyUI();
     refreshKeyHint();
   }
+  function refreshAliasHint(){
+    var pid = getProvider();
+    var base = t("prov_" + pid + "_alias_hint");
+    $("alias-hint").textContent = $("alias").value.trim()
+      ? t("alias_limit_" + pid) : base;
+  }
+  $("alias").addEventListener("input", refreshAliasHint);
   function refreshKeyHint(){
     var pid = getProvider(), p = PROVIDERS[pid];
     var hint = $("key-hint");
@@ -1467,7 +1492,7 @@
     var path = "/v4/shorten";
     if (alias){ path = "/v4/bitlinks"; body.keyword = alias; }
     return proxyCall("bitly", path, "POST", "Bearer " + key, body).then(function(r){
-      if (!r.data || !r.data.link) throw { msg: providerError("bitly", r) };
+      if (!r.data || !r.data.link) throw { msg: providerError("bitly", r, !!alias) };
       return { short: r.data.link, full: url, title: r.data.title || "",
                date: new Date().toISOString(), id: r.data.id || "" };
     });
@@ -1477,7 +1502,7 @@
     if (alias) body.alias = alias;
     return proxyCall("tinyurl", "/create", "POST", "Bearer " + key, body).then(function(r){
       var d = r.data && r.data.data;
-      if (!d || !d.tiny_url) throw { msg: providerError("tinyurl", r) };
+      if (!d || !d.tiny_url) throw { msg: providerError("tinyurl", r, !!alias) };
       return { short: d.tiny_url, full: url, title: "",
                date: new Date().toISOString(), id: d.alias || "" };
     });
@@ -1486,7 +1511,7 @@
     var body = { domain: domain, originalURL: url };
     if (alias) body.path = alias;
     return proxyCall("shortio", "/links", "POST", key, body).then(function(r){
-      if (!r.data || !r.data.secureShortURL) throw { msg: providerError("shortio", r) };
+      if (!r.data || !r.data.secureShortURL) throw { msg: providerError("shortio", r, !!alias) };
       return { short: r.data.secureShortURL, full: url, title: r.data.title || "",
                date: new Date().toISOString(), id: r.data.idString || "" };
     });
