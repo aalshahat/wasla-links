@@ -665,7 +665,7 @@
     </div>
     <div class="privacy">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
-      <div data-i18n-html="account_privacy_html"><b>بياناتك خاصة بيك.</b> لما تسجل دخول، مفاتيحك وروابطك بتتحفظ في مساحتك الخاصة على Firestore، وحسابك انت بس اللي يقدر يقراها. ولو خرجت، التطبيق بيكمل محلي على جهازك.</div>
+      <div data-i18n-html="account_privacy_html"><b>بياناتك خاصة بيك.</b> لما تسجل دخول، روابطك بتتحفظ في مساحتك الخاصة على Firestore، ومفاتيحك بتتحفظ مشفرة وحسابك انت بس اللي يقدر يقراها. ولو خرجت، التطبيق بيكمل محلي على جهازك.</div>
     </div>
   </section>
 
@@ -803,7 +803,7 @@
       google_btn: "الدخول بجوجل",
       sign_out: "تسجيل الخروج",
       synced_everywhere: "✓ متزامن على كل أجهزتك",
-      account_privacy_html: "<b>بياناتك خاصة بيك.</b> لما تسجل دخول، مفاتيحك وروابطك بتتحفظ في مساحتك الخاصة على Firestore، وحسابك انت بس اللي يقدر يقراها. ولو خرجت، التطبيق بيكمل محلي على جهازك.",
+      account_privacy_html: "<b>بياناتك خاصة بيك.</b> لما تسجل دخول، روابطك بتتحفظ في مساحتك الخاصة على Firestore، ومفاتيحك بتتحفظ مشفرة وحسابك انت بس اللي يقدر يقراها. ولو خرجت، التطبيق بيكمل محلي على جهازك.",
       magic_link_sent: "بعتنا رابط الدخول على {email}. افتح إيميلك ودوس على الرابط — ولو موصلش، شيّك على السبام.",
       magic_link_sending: "بنبعت الرابط…",
       enter_email_first: "اكتب إيميلك الأول.",
@@ -1011,7 +1011,7 @@
       google_btn: "Continue with Google",
       sign_out: "Sign out",
       synced_everywhere: "✓ Synced across your devices",
-      account_privacy_html: "<b>Your data is private.</b> When you sign in, your keys and links are stored in your own private Firestore space that only your account can read. Sign out and the app keeps working locally on this device.",
+      account_privacy_html: "<b>Your data is private.</b> When you sign in, your links are stored in your own private Firestore space, and your keys are stored encrypted so only your account can read them. Sign out and the app keeps working locally on this device.",
       magic_link_sent: "We sent a sign-in link to {email}. Tap the link in your inbox — if it is not there, check Spam.",
       magic_link_sending: "Sending link…",
       enter_email_first: "Enter your email first.",
@@ -1197,6 +1197,7 @@
     var keys = readJSON(STORE.keys, {});
     var oldKey = lsGet("cuttly_api_key");
     if (oldKey && !keys.cuttly){ keys.cuttly = oldKey; lsSet(STORE.keys, JSON.stringify(keys)); }
+    if (oldKey) lsDel("cuttly_api_key"); /* never keep a plaintext backup */
     if (!lsGet(STORE.history)){
       var oldHist = readJSON("cuttly_history", []);
       if (Array.isArray(oldHist) && oldHist.length){
@@ -1215,10 +1216,127 @@
   }
   function notifySync(kind){ if (!window.__waslaApplyingRemote && window.__waslaSyncNotify) window.__waslaSyncNotify(kind); }
   function setProvider(p){ lsSet(STORE.provider, p); notifySync("settings"); }
-  function getKeys(){ return readJSON(STORE.keys, {}); }
-  function getKey(pid){ return getKeys()[pid || getProvider()] || ""; }
-  function setKey(pid, v){ var k = getKeys(); k[pid] = v; lsSet(STORE.keys, JSON.stringify(k)); notifySync("settings"); }
-  function delKey(pid){ var k = getKeys(); delete k[pid]; lsSet(STORE.keys, JSON.stringify(k)); notifySync("settings"); }
+  /* ---------- provider key encryption at rest ----------
+     Format (identical web + Flutter, do not change without a v2):
+       "enc:v1:<base64 iv>:<base64 ciphertext+tag>"
+     AES-256-GCM, IV = 12 random bytes, tag = 128-bit appended.
+     Signed-in key  = SHA-256(UTF-8 "wasla-links:v1:" + uid).
+     Signed-out key = random 32-byte device key in localStorage
+     "wasla_device_key" (obfuscation-grade only: it sits next to the
+     ciphertext). Plaintext lives only in the in-memory cache below.
+     Legacy plaintext values are re-encrypted on load / next write.
+     Test vector: uid "test-uid", iv bytes 00..0b,
+     plaintext "test-provider-key" ->
+     enc:v1:AAECAwQFBgcICQoL:fSzzm78byZNzIj/h4hY/bcj5e39kiY2OpBHIQcppeWsZ */
+  var plainKeys = {};      /* pid -> plaintext (memory only) */
+  var pendingCipher = {};  /* pid -> enc:v1 value we cannot decrypt yet */
+  var currentUid = null;
+  var keyInitDone = false;
+  function subtleCrypto(){ return (window.crypto && crypto.subtle) ? crypto.subtle : null; }
+  function b64Enc(buf){
+    var b = new Uint8Array(buf), str = "";
+    for (var i = 0; i < b.length; i++) str += String.fromCharCode(b[i]);
+    return btoa(str);
+  }
+  function b64Dec(str){
+    var bin = atob(str), b = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    return b;
+  }
+  function isEncValue(v){ return typeof v === "string" && v.indexOf("enc:v1:") === 0; }
+  function deviceKeyBytes(){
+    var v = lsGet("wasla_device_key");
+    if (v){ try { var b = b64Dec(v); if (b.length === 32) return b; } catch(e){} }
+    var fresh = new Uint8Array(32);
+    crypto.getRandomValues(fresh);
+    lsSet("wasla_device_key", b64Enc(fresh));
+    return fresh;
+  }
+  var cryptoKeyCache = {};
+  function importAesKey(raw){
+    return subtleCrypto().importKey("raw", raw, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+  }
+  function deviceCryptoKey(){
+    if (!cryptoKeyCache.device) cryptoKeyCache.device = importAesKey(deviceKeyBytes());
+    return cryptoKeyCache.device;
+  }
+  function uidCryptoKey(uid){
+    var id = "uid:" + uid;
+    if (!cryptoKeyCache[id]){
+      cryptoKeyCache[id] = subtleCrypto()
+        .digest("SHA-256", new TextEncoder().encode("wasla-links:v1:" + uid))
+        .then(importAesKey);
+    }
+    return cryptoKeyCache[id];
+  }
+  function currentCryptoKey(){ return currentUid ? uidCryptoKey(currentUid) : deviceCryptoKey(); }
+  function encryptValue(plain, keyPromise){
+    if (!subtleCrypto()) return Promise.resolve(plain);
+    return keyPromise.then(function(key){
+      var iv = new Uint8Array(12);
+      crypto.getRandomValues(iv);
+      return subtleCrypto()
+        .encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(plain))
+        .then(function(ct){ return "enc:v1:" + b64Enc(iv) + ":" + b64Enc(ct); });
+    });
+  }
+  function decryptValue(value, keyPromise){
+    var parts = String(value).split(":");
+    if (parts.length !== 4 || parts[0] !== "enc" || parts[1] !== "v1")
+      return Promise.reject(new Error("bad enc format"));
+    return keyPromise.then(function(key){
+      return subtleCrypto().decrypt(
+        { name: "AES-GCM", iv: b64Dec(parts[2]) }, key, b64Dec(parts[3]));
+    }).then(function(buf){ return new TextDecoder().decode(buf); });
+  }
+  function refreshKeyViews(){
+    try { renderProviderButtons(); refreshProviderUI(); refreshKeyHint(); } catch(e){}
+  }
+  /* Encrypt the in-memory cache into localStorage under the current
+     context (uid when signed in, device key when signed out).
+     Undecryptable pending values are preserved untouched. */
+  function persistKeys(){
+    if (!keyInitDone) return keysReady.then(persistKeys);
+    var snapshot = Object.assign({}, plainKeys);
+    var pending = Object.assign({}, pendingCipher);
+    if (!subtleCrypto()){ lsSet(STORE.keys, JSON.stringify(snapshot)); return Promise.resolve(); }
+    var kp = currentCryptoKey(), out = {};
+    return Promise.all(Object.keys(snapshot).map(function(pid){
+      return encryptValue(snapshot[pid], kp).then(function(v){ out[pid] = v; });
+    })).then(function(){
+      Object.keys(pending).forEach(function(pid){ if (!(pid in out)) out[pid] = pending[pid]; });
+      lsSet(STORE.keys, JSON.stringify(out));
+    }).catch(function(){});
+  }
+  function initKeys(){
+    var stored = readJSON(STORE.keys, {});
+    var legacy = false, jobs = [];
+    Object.keys(stored).forEach(function(pid){
+      var v = stored[pid];
+      if (!v || typeof v !== "string" || pid in plainKeys) return;
+      if (!isEncValue(v)){ plainKeys[pid] = v; legacy = true; return; }
+      if (!subtleCrypto()){ pendingCipher[pid] = v; return; }
+      jobs.push(decryptValue(v, deviceCryptoKey()).then(function(plain){
+        if (!(pid in plainKeys)){ plainKeys[pid] = plain; delete pendingCipher[pid]; }
+      }).catch(function(){ if (!(pid in plainKeys)) pendingCipher[pid] = v; }));
+    });
+    return Promise.all(jobs).then(function(){
+      keyInitDone = true;
+      if (legacy) persistKeys();
+      refreshKeyViews();
+    });
+  }
+  var keysReady = initKeys();
+  function getKeys(){ return Object.assign({}, plainKeys); }
+  function getKey(pid){ return plainKeys[pid || getProvider()] || ""; }
+  function setKey(pid, v){
+    plainKeys[pid] = v; delete pendingCipher[pid];
+    persistKeys(); notifySync("settings");
+  }
+  function delKey(pid){
+    delete plainKeys[pid]; delete pendingCipher[pid];
+    persistKeys(); notifySync("settings");
+  }
   function getDomains(){ return readJSON(STORE.domains, {}); }
   function getDomain(pid){ return getDomains()[pid || getProvider()] || ""; }
   function setDomain(pid, v){
@@ -1637,7 +1755,7 @@
     if (!qrLibPromise){
       qrLibPromise = new Promise(function(resolve, reject){
         var sc = document.createElement("script");
-        sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+        sc.src = "/vendor/qrcode.min.js"; /* self-hosted qrcode-generator 1.4.4 (MIT) */
         sc.async = true;
         sc.onload = function(){ window.qrcode ? resolve(window.qrcode) : reject(new Error("qr lib missing")); };
         sc.onerror = function(){ qrLibPromise = null; reject(new Error("qr lib failed")); };
@@ -2132,7 +2250,13 @@
     applyRemoteSettings: function(remote){
       window.__waslaApplyingRemote = true;
       try {
-        if (remote.keys) lsSet(STORE.keys, JSON.stringify(remote.keys));
+        if (remote.keys){
+          plainKeys = {};
+          Object.keys(remote.keys).forEach(function(pid){
+            if (remote.keys[pid]){ plainKeys[pid] = remote.keys[pid]; delete pendingCipher[pid]; }
+          });
+          persistKeys();
+        }
         if (remote.domains) lsSet(STORE.domains, JSON.stringify(remote.domains));
         if (remote.provider && PROVIDERS[remote.provider]) lsSet(STORE.provider, remote.provider);
         if (remote.language && remote.language !== LANG){
@@ -2141,6 +2265,51 @@
         }
       } finally { window.__waslaApplyingRemote = false; }
       applyLang();
+    },
+    /* Called by the sync module on every auth-state change. Decrypts
+       pending values with the new context, then re-encrypts local
+       storage under it (uid <-> device key), so keys stay usable
+       signed out and uid-encrypted while signed in. Values that
+       still cannot decrypt stay pending and read as "no key". */
+    setKeyContext: function(uid){
+      currentUid = uid || null;
+      return keysReady.then(function(){
+        var jobs = Object.keys(pendingCipher).map(function(pid){
+          var v = pendingCipher[pid];
+          if (!subtleCrypto()) return Promise.resolve();
+          return decryptValue(v, currentCryptoKey()).then(function(plain){
+            if (!(pid in plainKeys)) plainKeys[pid] = plain;
+            delete pendingCipher[pid];
+          }).catch(function(){});
+        });
+        return Promise.all(jobs);
+      }).then(function(){ return persistKeys(); }).then(refreshKeyViews);
+    },
+    encryptKeysForSync: function(map, uid){
+      var out = {};
+      if (!subtleCrypto() || !uid){
+        Object.keys(map || {}).forEach(function(pid){ if (map[pid]) out[pid] = map[pid]; });
+        return Promise.resolve(out);
+      }
+      return Promise.all(Object.keys(map || {}).filter(function(pid){ return map[pid]; })
+        .map(function(pid){
+          if (isEncValue(map[pid])){ out[pid] = map[pid]; return Promise.resolve(); }
+          return encryptValue(map[pid], uidCryptoKey(uid))
+            .then(function(v){ out[pid] = v; });
+        })).then(function(){ return out; });
+    },
+    decryptKeysFromSync: function(map, uid){
+      var out = {};
+      var jobs = Object.keys(map || {}).map(function(pid){
+        var v = map[pid];
+        if (!v || typeof v !== "string") return Promise.resolve();
+        if (!isEncValue(v)){ out[pid] = v; return Promise.resolve(); } /* legacy */
+        if (!subtleCrypto() || !uid) return Promise.resolve();
+        return decryptValue(v, uidCryptoKey(uid))
+          .then(function(plain){ out[pid] = plain; })
+          .catch(function(){}); /* undecryptable = treated as missing */
+      });
+      return Promise.all(jobs).then(function(){ return out; });
     },
     applyRemoteHistory: function(hist){
       window.__waslaApplyingRemote = true;
@@ -2328,11 +2497,12 @@ async function pushSettings(){
   if (!currentUser || !db) return;
   const s = window.WaslaApp.getState();
   try {
+    const encKeys = await window.WaslaApp.encryptKeysForSync(s.keys || {}, currentUser.uid);
     await fb.setDoc(fb.doc(db, "users", currentUser.uid), {
       email: currentUser.email || "",
       provider: s.provider,
       language: s.language,
-      keys: s.keys || {},
+      keys: encKeys,
       domains: s.domains || {},
       updatedAt: fb.serverTimestamp()
     }, { merge: true });
@@ -2391,8 +2561,9 @@ async function initialMerge(user){
     for (const [k, v] of Object.entries(cloudMap || {})) if (v) out[k] = v;
     return out;
   };
+  const cloudKeys = await window.WaslaApp.decryptKeysFromSync(cloud.keys || {}, user.uid);
   const mergedSettings = {
-    keys: pickMap(cloud.keys, local.keys),
+    keys: pickMap(cloudKeys, local.keys),
     domains: pickMap(cloud.domains, local.domains),
     provider: cloud.provider || local.provider,
     language: cloud.language || local.language
@@ -2415,16 +2586,17 @@ async function initialMerge(user){
 /* ---------- live listeners ---------- */
 function startListeners(user){
   stopListeners();
-  unsubUser = fb.onSnapshot(fb.doc(db, "users", user.uid), (snap) => {
+  unsubUser = fb.onSnapshot(fb.doc(db, "users", user.uid), async (snap) => {
     if (!initialMergeDone || snap.metadata.hasPendingWrites || !snap.exists()) return;
     const d = snap.data();
+    const cloudKeys = await window.WaslaApp.decryptKeysFromSync(d.keys || {}, user.uid);
     const local = window.WaslaApp.getState();
-    const same = JSON.stringify(d.keys || {}) === JSON.stringify(local.keys || {}) &&
+    const same = JSON.stringify(cloudKeys) === JSON.stringify(local.keys || {}) &&
                  JSON.stringify(d.domains || {}) === JSON.stringify(local.domains || {}) &&
                  (d.provider || local.provider) === local.provider &&
                  (d.language || local.language) === local.language;
     if (!same) window.WaslaApp.applyRemoteSettings({
-      keys: d.keys || {}, domains: d.domains || {},
+      keys: cloudKeys, domains: d.domains || {},
       provider: d.provider, language: d.language
     });
   }, onSyncError);
@@ -2523,6 +2695,7 @@ async function init(){
   fb.onAuthStateChanged(auth, async (user) => {
     currentUser = user;
     renderAccount();
+    await window.WaslaApp.setKeyContext(user ? user.uid : null);
     if (user){
       clearEmailError();
       try {

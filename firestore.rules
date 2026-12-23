@@ -1,8 +1,77 @@
 rules_version = '2';
+// Wasla Links — per-user data only, with strict shape validation so a
+// compromised/buggy client cannot stuff huge or malformed documents into
+// its own account (quota abuse) or smuggle unexpected fields.
+// NOTE: this is the repo copy. Publishing to the Firebase console is a
+// separate step; keep the two in sync.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+    function signedInAs(userId) {
+      return request.auth != null && request.auth.uid == userId;
     }
+    function isStr(v, max) {
+      return v is string && v.size() <= max;
+    }
+    function isOptStr(v, max) {
+      return v == null || isStr(v, max);
+    }
+    function isProvider(v) {
+      return v in ['cuttly', 'bitly', 'tinyurl', 'shortio'];
+    }
+    // Map of provider -> string value, at most one entry per provider.
+    function isProviderMap(m, maxValue) {
+      return m is map
+        && m.size() <= 4
+        && m.keys().hasOnly(['cuttly', 'bitly', 'tinyurl', 'shortio'])
+        && isOptStr(m.get('cuttly', null), maxValue)
+        && isOptStr(m.get('bitly', null), maxValue)
+        && isOptStr(m.get('tinyurl', null), maxValue)
+        && isOptStr(m.get('shortio', null), maxValue);
+    }
+    function validProfile(d) {
+      return d.keys().hasOnly(
+            ['email', 'provider', 'language', 'keys', 'domains', 'updatedAt'])
+        && d.keys().hasAll(
+            ['email', 'provider', 'language', 'keys', 'domains', 'updatedAt'])
+        && isOptStr(d.email, 254)
+        && isProvider(d.provider)
+        && d.language in ['ar', 'en']
+        // Provider keys may be AES-GCM ciphertext (enc:v1:...) — 1024 is ample.
+        && isProviderMap(d.keys, 1024)
+        && isProviderMap(d.domains, 253)
+        && d.updatedAt is timestamp;
+    }
+    function validLink(d) {
+      return d.keys().hasOnly(['id', 'shortUrl', 'longUrl', 'provider',
+            'alias', 'createdAt', 'clicks', 'title', 'providerLinkId'])
+        && d.keys().hasAll(
+            ['shortUrl', 'longUrl', 'provider', 'createdAt', 'clicks'])
+        && isStr(d.shortUrl, 2048)
+        && d.shortUrl.matches('https?://[^\\s]+')
+        && isStr(d.longUrl, 2048)
+        && d.longUrl.matches('https?://[^\\s]+')
+        && isProvider(d.provider)
+        && isOptStr(d.get('alias', null), 128)
+        && isStr(d.createdAt, 64)
+        && d.clicks is int && d.clicks >= 0 && d.clicks <= 1000000000
+        && isOptStr(d.get('title', null), 512)
+        && isOptStr(d.get('providerLinkId', null), 256)
+        && isOptStr(d.get('id', null), 256);
+    }
+
+    match /users/{userId} {
+      allow read, delete: if signedInAs(userId);
+      allow create, update: if signedInAs(userId)
+        && validProfile(request.resource.data);
+
+      match /links/{linkId} {
+        allow read, delete: if signedInAs(userId);
+        allow create, update: if signedInAs(userId)
+          && validLink(request.resource.data);
+      }
+    }
+
+    // Everything else is denied by default (no catch-all match).
   }
 }

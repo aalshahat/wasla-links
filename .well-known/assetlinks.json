@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.aalshahat.wasla",
+      "sha256_cert_fingerprints": [
+        "90:2F:2B:AA:9E:15:45:3E:AA:AD:73:75:7D:C0:4D:95:B8:18:44:D0:A6:78:76:AA:3A:5A:45:A9:47:65:34:DF"
+      ]
+    }
+  }
+]

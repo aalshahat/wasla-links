@@ -1,5 +1,6 @@
 import "dart:async";
 import "dart:convert";
+import "dart:typed_data";
 
 import "package:cloud_firestore/cloud_firestore.dart";
 import "package:firebase_auth/firebase_auth.dart";
@@ -8,6 +9,7 @@ import "package:shared_preferences/shared_preferences.dart";
 
 import "../models/short_link.dart";
 import "auth_service.dart";
+import "key_crypto.dart";
 
 enum SyncStatus { localOnly, syncing, synced, error, unavailable }
 
@@ -35,11 +37,22 @@ class AppState extends ChangeNotifier {
   static const _kDomains = "wasla.providerDomains.v1";
   static const _kDefault = "wasla.defaultProvider.v1";
   static const _kLang = "wasla_lang";
+  static const _kDeviceKey = "wasla.deviceKey.v1";
 
   final AuthService auth = AuthService();
 
   List<ShortLink> links = const [];
+
+  /// Provider keys, plaintext in memory only. At rest (shared
+  /// preferences + Firestore) they are AES-256-GCM encrypted via
+  /// KeyCrypto: uid-derived key signed in, device key signed out.
   Map<String, String> _keys = {};
+
+  /// Encrypted values we cannot decrypt yet (e.g. uid-encrypted
+  /// while signed out). Preserved untouched on persist; read as
+  /// "no key" until sign-in makes them decryptable.
+  Map<String, String> _pendingCipher = {};
+  Uint8List? _deviceKeyBytes;
   Map<String, String> _domains = {};
   String defaultProvider = "cuttly";
   String language = "en"; // "ar" | "en"
@@ -98,6 +111,31 @@ class AppState extends ChangeNotifier {
   CollectionReference<Map<String, dynamic>>? get _linksCol =>
       _userDoc?.collection("links");
 
+  Future<Uint8List> _deviceKey() async {
+    final cached = _deviceKeyBytes;
+    if (cached != null) return cached;
+    final prefs = await SharedPreferences.getInstance();
+    final stored = prefs.getString(_kDeviceKey);
+    if (stored != null) {
+      try {
+        final bytes = base64Decode(stored);
+        if (bytes.length == 32) {
+          return _deviceKeyBytes = Uint8List.fromList(bytes);
+        }
+      } catch (_) {}
+    }
+    final fresh = KeyCrypto.newDeviceKeyBytes();
+    await prefs.setString(_kDeviceKey, base64Encode(fresh));
+    return _deviceKeyBytes = fresh;
+  }
+
+  /// Key bytes for the current context: uid-derived when signed in,
+  /// device key when signed out.
+  Future<Uint8List> _currentKeyBytes() async {
+    final uid = _uid;
+    return uid != null ? KeyCrypto.uidKeyBytes(uid) : _deviceKey();
+  }
+
   Future<void> start() async {
     final prefs = await SharedPreferences.getInstance();
     final rawLinks = prefs.getString(_kLinks);
@@ -110,11 +148,28 @@ class AppState extends ChangeNotifier {
         links = const [];
       }
     }
-    _keys = _decodeMap(prefs.getString(_kKeys));
+    final storedKeys = _decodeMap(prefs.getString(_kKeys));
+    final deviceKey = await _deviceKey();
+    var sawLegacyPlaintext = false;
+    for (final entry in storedKeys.entries) {
+      if (entry.value.isEmpty) continue;
+      if (!KeyCrypto.isEncrypted(entry.value)) {
+        _keys[entry.key] = entry.value; // legacy plaintext
+        sawLegacyPlaintext = true;
+        continue;
+      }
+      final plain = KeyCrypto.tryDecryptValue(entry.value, deviceKey);
+      if (plain != null && plain.isNotEmpty) {
+        _keys[entry.key] = plain;
+      } else {
+        _pendingCipher[entry.key] = entry.value;
+      }
+    }
     _domains = _decodeMap(prefs.getString(_kDomains));
     defaultProvider = prefs.getString(_kDefault) ?? "cuttly";
     language = prefs.getString(_kLang) == "ar" ? "ar" : "en";
     ready = true;
+    if (sawLegacyPlaintext) await _persist();
     if (!auth.available) _setSyncStatus(SyncStatus.unavailable);
     notifyListeners();
 
@@ -179,6 +234,9 @@ class AppState extends ChangeNotifier {
       userEmail = null;
       userName = null;
       userPhotoUrl = null;
+      // Re-encrypt local keys under the device key so they stay
+      // usable signed out; pending uid ciphertext is preserved.
+      unawaited(_persist());
       _setSyncStatus(
           auth.available ? SyncStatus.localOnly : SyncStatus.unavailable);
       notifyListeners();
@@ -205,6 +263,17 @@ class AppState extends ChangeNotifier {
     }
     notifyListeners();
 
+    // Values stored uid-encrypted (e.g. synced earlier, then signed
+    // out on another context) become readable now.
+    final uidKey = KeyCrypto.uidKeyBytes(user.uid);
+    for (final entry in _pendingCipher.entries.toList()) {
+      final plain = KeyCrypto.tryDecryptValue(entry.value, uidKey);
+      if (plain != null && plain.isNotEmpty) {
+        _keys.putIfAbsent(entry.key, () => plain);
+        _pendingCipher.remove(entry.key);
+      }
+    }
+
     await _mergeWithCloud(user);
     _listenToCloud();
   }
@@ -224,7 +293,8 @@ class AppState extends ChangeNotifier {
     try {
       final profileSnap = await userDoc.get();
       final cloud = profileSnap.data() ?? const <String, dynamic>{};
-      final cloudKeys = _stringMap(cloud["keys"]);
+      final cloudKeys = KeyCrypto.decryptMap(
+          _stringMap(cloud["keys"]), KeyCrypto.uidKeyBytes(user.uid));
       final cloudDomains = _stringMap(cloud["domains"]);
 
       _keys = {..._keys, ...cloudKeys};
@@ -292,7 +362,10 @@ class AppState extends ChangeNotifier {
       if (_merging) return;
       final data = snap.data();
       if (data == null) return;
-      final keys = _stringMap(data["keys"]);
+      final uid = _uid;
+      if (uid == null) return;
+      final keys = KeyCrypto.decryptMap(
+          _stringMap(data["keys"]), KeyCrypto.uidKeyBytes(uid));
       final domains = _stringMap(data["domains"]);
       final provider = data["provider"] as String?;
       final lang = data["language"] as String?;
@@ -362,14 +435,14 @@ class AppState extends ChangeNotifier {
 
   Future<void> _pushProfile([User? user]) async {
     final userDoc = _userDoc;
-    if (userDoc == null) return;
+    final uid = _uid;
+    if (userDoc == null || uid == null) return;
     try {
       await userDoc.set({
         "email": user?.email ?? userEmail,
         "provider": defaultProvider,
         "language": language,
-        "keys": Map<String, String>.from(_keys)
-          ..removeWhere((_, v) => v.isEmpty),
+        "keys": KeyCrypto.encryptMap(_keys, KeyCrypto.uidKeyBytes(uid)),
         "domains": Map<String, String>.from(_domains)
           ..removeWhere((_, v) => v.isEmpty),
         "updatedAt": FieldValue.serverTimestamp(),
@@ -421,7 +494,12 @@ class AppState extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
         _kLinks, jsonEncode(links.map((l) => l.toJson()).toList()));
-    await prefs.setString(_kKeys, jsonEncode(_keys));
+    final encryptedKeys =
+        KeyCrypto.encryptMap(_keys, await _currentKeyBytes());
+    for (final entry in _pendingCipher.entries) {
+      encryptedKeys.putIfAbsent(entry.key, () => entry.value);
+    }
+    await prefs.setString(_kKeys, jsonEncode(encryptedKeys));
     await prefs.setString(_kDomains, jsonEncode(_domains));
     await prefs.setString(_kDefault, defaultProvider);
     await prefs.setString(_kLang, language);
@@ -475,6 +553,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> saveProviderKey(String providerId, String key) async {
     _keys[providerId] = key.trim();
+    _pendingCipher.remove(providerId);
     notifyListeners();
     await _persist();
     await _pushProfile();
@@ -482,6 +561,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> deleteProviderKey(String providerId) async {
     _keys.remove(providerId);
+    _pendingCipher.remove(providerId);
     notifyListeners();
     await _persist();
     await _pushProfile();
@@ -526,6 +606,7 @@ class AppState extends ChangeNotifier {
     }
     links = const [];
     _keys = {};
+    _pendingCipher = {};
     _domains = {};
     defaultProvider = "cuttly";
     notifyListeners();
@@ -534,6 +615,8 @@ class AppState extends ChangeNotifier {
     await prefs.remove(_kKeys);
     await prefs.remove(_kDomains);
     await prefs.remove(_kDefault);
+    await prefs.remove(_kDeviceKey);
+    _deviceKeyBytes = null;
     await _pushProfile();
   }
 }

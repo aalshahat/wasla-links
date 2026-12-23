@@ -170,3 +170,17 @@ An independent front-end built on the providers' official APIs — every user br
 Made with ❤️ in Egypt 🇪🇬
 
 </div>
+
+## 🔐 Security
+
+- Provider API keys belong to each user and are only sent to the provider
+  they chose (via the same-origin proxy on web). Signed-in keys sync to
+  Firestore under per-user rules (`firestore.rules`) — only the account
+  owner can read or write their documents.
+- The Firebase web/Android API keys in this repo are public client
+  identifiers, not secrets; access is controlled by Firestore rules and
+  API-key restrictions in Google Cloud Console.
+- Found a vulnerability? Please report it privately via
+  [GitHub Security Advisories](https://github.com/aalshahat/wasla-links/security/advisories/new)
+  instead of a public issue. See also
+  [`/.well-known/security.txt`](https://wasla-links.vercel.app/.well-known/security.txt).
