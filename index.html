@@ -18,7 +18,7 @@
 <style>
   :root{
     --bg:#0b0b0b; --panel:#121212; --panel2:#171717; --line:#262626; --line2:#333;
-    --text:#fff; --muted:#a3a3a3; --faint:#737373; --accent:#ff3b30; --accent-dim:rgba(255,59,48,.12);
+    --text:#fff; --muted:#b0b0b0; --faint:#8f8f8f; --accent:#ff3b30; --accent-dim:rgba(255,59,48,.12);
     --ok:#34d399; --warn:#fbbf24; --radius:14px;
   }
   *{box-sizing:border-box}
@@ -63,7 +63,7 @@
     width:100%;min-height:50px;background:#0e0e0e;border:1px solid var(--line2);border-radius:10px;
     color:var(--text);padding:10px 14px;font-size:15.5px;transition:border-color .15s;
   }
-  input::placeholder{color:#525252}
+  input::placeholder{color:#6e6e6e}
   input:focus{outline:none;border-color:var(--accent)}
   input.ltr{direction:ltr;text-align:left;font-family:"JetBrains Mono",monospace;font-size:14.5px}
   .hint{color:var(--faint);font-size:13px;margin:6px 0 0}
@@ -85,7 +85,7 @@
   .btn.ghost{background:transparent}
   .btn.danger{color:var(--accent)}
   .btn.danger:hover{border-color:var(--accent);background:var(--accent-dim)}
-  .btn.small{min-height:40px;padding:7px 14px;font-size:14px;border-radius:9px}
+  .btn.small{min-height:44px;padding:7px 14px;font-size:14px;border-radius:9px}
   .btn.big{width:100%;min-height:56px;font-size:17px;margin-top:20px}
   .icon-btn{width:50px;flex:none;padding:0}
   .spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;flex:none}
@@ -225,7 +225,7 @@
   .top-nav{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
   .top-nav::-webkit-scrollbar{display:none}
   .nav-link{display:inline-flex;align-items:center;gap:7px;flex:none;text-decoration:none;color:var(--muted);
-    border:1px solid transparent;border-radius:999px;padding:7px 15px;font-weight:700;font-size:14.5px;min-height:40px;
+    border:1px solid transparent;border-radius:999px;padding:7px 15px;font-weight:700;font-size:14.5px;min-height:44px;
     transition:color .15s,background .15s,border-color .15s}
   .nav-link:hover{color:var(--text);border-color:var(--line2)}
   .nav-link.active{color:#fff;background:var(--accent);border-color:var(--accent)}
@@ -235,7 +235,21 @@
   .page.active{display:block;animation:page-in .25s ease}
   @keyframes page-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){.page.active{animation:none}}
-  .hero{padding:30px 0 4px;border-bottom:0}
+  .hero{padding:16px 0 0;border-bottom:0}
+  .hero h1{font-size:clamp(32px,6.5vw,50px);margin:2px 0 0;line-height:1.12}
+  #page-home #shorten-card{margin-top:14px}
+  .url-field{flex-direction:row !important}
+  .url-field .icon-btn{width:50px;flex:none}
+  .key-hint{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(251,191,36,.08);
+    border:1px solid rgba(251,191,36,.4);color:#fde68a;border-radius:10px;padding:11px 14px;margin:12px 0 2px;font-size:14.5px}
+  .key-hint.show{display:flex}
+  .key-hint span{flex:1;min-width:180px}
+  .prov-btn{position:relative}
+  .prov-key-dot{position:absolute;top:8px;inset-inline-end:8px;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+  footer{flex-direction:column;gap:10px}
+  footer .about{color:var(--muted);font-size:14.5px;line-height:1.75;margin:0;max-width:760px}
+  footer .footer-links{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .empty .btn{margin-top:14px}
   .page>.card:first-child{margin-top:22px}
 
   /* contact */
@@ -257,10 +271,10 @@
   /* ---------- alignment fixes ---------- */
   .card h2{flex-wrap:wrap}
   .field input{min-width:0}
-  .acct-btn,.lang-btn{min-height:40px}
+  .acct-btn,.lang-btn{min-height:44px}
   .prov-btn{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .hist-item .h-actions .btn{min-height:40px}
-  .result .row-btns .btn{min-height:40px}
+  .hist-item .h-actions .btn{min-height:44px}
+  .result .row-btns .btn{min-height:44px}
   .key-status{flex:none}
   .brand-actions{flex-wrap:wrap;justify-content:flex-end}
 
@@ -311,15 +325,7 @@
   <main>
   <section class="page active" id="page-home">
     <div class="hero">
-    <h1 data-i18n-html="hero_h1">رابط طويل؟<br>قصّره<span class="red">.</span></h1>
-    <p data-i18n="hero_p">واجهة عربية بسيطة لأشهر منصات تقصير الروابط: Cuttly وBitly وTinyURL وShort.io. قصّر روابطك، اختار اسم مخصص، وتابع عدد النقرات — بمفتاح الـ API بتاع حسابك انت في كل منصة.</p>
-    <div class="chips">
-      <span class="chip" data-i18n-html="chip1"><b>4 منصات</b> في مكان واحد</span>
-      <span class="chip" data-i18n-html="chip2"><b>اسم مخصص</b> للرابط</span>
-      <span class="chip" data-i18n-html="chip3"><b>إحصائيات</b> نقرات</span>
-      <span class="chip" data-i18n-html="chip4"><b>سجل</b> روابطك</span>
-      <span class="chip" data-i18n-html="chip5">مفتاحك يفضل <b>عندك</b></span>
-    </div>
+    <h1 data-i18n-html="hero_h1">رابط طويل؟ قصّره<span class="red">.</span></h1>
     </div>
 
   <!-- ======= shorten ======= -->
@@ -328,14 +334,25 @@
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
       <span data-i18n="shorten_title">تقصير رابط</span>
     </h2>
-    <p class="sub" data-i18n="shorten_sub">اختار المنصة، الصق الرابط الطويل، واضغط «قصّر الرابط». لو مفيش مفتاح محفوظ للمنصة دي، هنطلب منك تدخله الأول تحت.</p>
 
     <form id="shorten-form" novalidate>
       <label class="f" data-i18n="provider_label">المنصة</label>
       <div class="providers" id="providers" role="radiogroup" aria-label="منصة التقصير" data-i18n-aria="provider_aria"></div>
+      <div class="key-hint" id="key-hint" role="status">
+        <span id="key-hint-text"></span>
+        <button class="btn small primary" id="key-hint-btn" type="button"></button>
+      </div>
 
       <label class="f" for="long-url" data-i18n="long_url">الرابط الأصلي</label>
-      <input type="url" id="long-url" class="ltr" placeholder="https://example.com/very/long/link" autocomplete="off" inputmode="url" dir="ltr">
+      <div class="field url-field">
+        <input type="url" id="long-url" class="ltr" placeholder="https://example.com/very/long/link" autocomplete="off" inputmode="url" dir="ltr" enterkeyhint="go">
+        <button class="btn icon-btn" id="paste-url" type="button" aria-label="لصق" data-i18n-aria="paste_aria">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+        </button>
+        <button class="btn icon-btn" id="clear-url" type="button" aria-label="مسح" data-i18n-aria="clear_aria" style="display:none">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
 
       <label class="f" for="alias"><span data-i18n="custom_alias">اسم مخصص</span> <span class="opt" data-i18n="optional">(اختياري)</span></label>
       <div class="prefix-field">
@@ -373,6 +390,7 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           <span data-i18n="copy_link">نسخ الرابط</span>
         </button>
+        <button class="btn small" id="result-share" type="button" data-i18n="share_link" style="display:none">مشاركة</button>
         <a class="btn small" id="result-open" href="#" target="_blank" rel="noopener" data-i18n="open_link">فتح الرابط</a>
         <button class="btn small" id="result-stats" type="button" data-i18n="stats">الإحصائيات</button>
         <button class="btn small ghost" id="result-another" type="button" data-i18n="another">قصّر رابط تاني</button>
@@ -414,6 +432,7 @@
       <input type="url" id="stats-url" class="ltr" placeholder="https://cutt.ly/my-link" autocomplete="off" inputmode="url" dir="ltr">
       <button type="submit" class="btn big" id="stats-btn" style="margin-top:16px"><span data-i18n="get_stats">هات الإحصائيات</span></button>
     </form>
+    <div class="row-btns"><a class="btn small ghost" href="#links" data-i18n="stats_pick">أو اختار رابط من روابطي</a></div>
     <div class="alert err" id="stats-error" role="alert"></div>
     <div class="stat-grid" id="stat-grid"></div>
     <div class="stats-meta" id="stats-meta"></div>
@@ -541,8 +560,8 @@
   </main>
 
   <footer>
-    <span data-i18n="footer_text">وصلة — واجهة مستقلة لمنصات Cuttly وBitly وTinyURL وShort.io، وكل مستخدم بمفتاح حسابه.</span>
-    <span><a href="#contact" data-i18n="nav_contact">تواصل</a> · <a href="https://cutt.ly/api-documentation/regular-api" target="_blank" rel="noopener">Cuttly</a> · <a href="https://dev.bitly.com/" target="_blank" rel="noopener">Bitly</a> · <a href="https://api.tinyurl.com/" target="_blank" rel="noopener">TinyURL</a> · <a href="https://docs.short.io/api-reference" target="_blank" rel="noopener">Short.io</a></span>
+    <p class="about" data-i18n="about_text"></p>
+    <span class="footer-links"><a href="#contact" data-i18n="nav_contact">تواصل</a> · <a href="https://cutt.ly/api-documentation/regular-api" target="_blank" rel="noopener">Cuttly</a> · <a href="https://dev.bitly.com/" target="_blank" rel="noopener">Bitly</a> · <a href="https://api.tinyurl.com/" target="_blank" rel="noopener">TinyURL</a> · <a href="https://docs.short.io/api-reference" target="_blank" rel="noopener">Short.io</a></span>
   </footer>
 </div>
 
@@ -567,15 +586,8 @@
     ar: {
       title: "وصلة — قصّر روابطك",
       lang_toggle: "🌐 English",
-      hero_h1: "رابط طويل؟<br>قصّره<span class=\"red\">.</span>",
-      hero_p: "واجهة عربية بسيطة لأشهر منصات تقصير الروابط: Cuttly وBitly وTinyURL وShort.io. قصّر روابطك، اختار اسم مخصص، وتابع عدد النقرات — بمفتاح الـ API بتاع حسابك انت في كل منصة.",
-      chip1: "<b>4 منصات</b> في مكان واحد",
-      chip2: "<b>اسم مخصص</b> للرابط",
-      chip3: "<b>إحصائيات</b> نقرات",
-      chip4: "<b>سجل</b> روابطك",
-      chip5: "مفتاحك يفضل <b>عندك</b>",
+      hero_h1: "رابط طويل؟ قصّره<span class=\"red\">.</span>",
       shorten_title: "تقصير رابط",
-      shorten_sub: "اختار المنصة، الصق الرابط الطويل، واضغط «قصّر الرابط». لو مفيش مفتاح محفوظ للمنصة دي، هنطلب منك تدخله الأول تحت.",
       provider_label: "المنصة",
       provider_aria: "منصة التقصير",
       long_url: "الرابط الأصلي",
@@ -598,7 +610,7 @@
       domain_label: "الدومين",
       save_key: "حفظ المفتاح",
       delete_key: "حذف المفتاح المحفوظ",
-      privacy_html: "<b>مفتاحك مبيخرجش من جهازك.</b> بيتحفظ في متصفحك بس (localStorage) وبيتبعت وقت التقصير أو جلب الإحصائيات عبر وسيط صغير تابع للموقع ده للمنصة اللي اخترتها ومبيتخزنش في أي مكان، ومفيش مفتاح جاهز محطوط في الصفحة. تقدر تحذفه في أي وقت من الزر اللي فوق.",
+      privacy_html: "<b>Your key stays yours.</b> It is stored in your browser — and if you sign in, synced to your private space that only your account can read. It is sent only when shortening or fetching stats, through a small proxy on this site to the provider you chose. There is no built-in key in this page, and you can delete yours anytime.",
       stats_title: "إحصائيات النقرات",
       stats_sub: "الصق رابط قصير من روابطك وشوف اتضغط كام مرة. الإحصائيات متاحة لـ Cuttly وBitly.",
       short_url_label: "الرابط القصير",
@@ -608,9 +620,8 @@
       help_sub: "دقيقة واحدة وتبقى جاهز.",
       history_title: "روابطي اللي قصّرتها هنا",
       clear_history: "مسح السجل كله",
-      history_sub: "السجل ده محفوظ في متصفحك بس، وبيفضل موجود لما ترجع للصفحة من نفس الجهاز.",
+      history_sub: "روابطك محفوظة هنا، ولو مسجل دخول بتتزامن وترجعلك على أي جهاز.",
       search_placeholder: "دوّر في روابطك…",
-      footer_text: "وصلة — واجهة مستقلة لمنصات Cuttly وBitly وTinyURL وShort.io، وكل مستخدم بمفتاح حسابه.",
       account_btn: "حسابي",
       account_title: "حسابك والمزامنة",
       account_sub: "اعمل حساب عشان روابطك ومفاتيحك تتزامن وترجعلك على أي جهاز. من غير حساب، كل حاجة بتفضل على جهازك بس زي ما هي.",
@@ -655,8 +666,8 @@
       key_saved_toast: "اتحفظ المفتاح",
       key_deleted: "اتحذف مفتاح {name} المحفوظ من المتصفح.",
       key_deleted_toast: "اتحذف المفتاح",
-      need_key: "محتاج مفتاح {name} الأول. الصقه في قسم «مفتاح الـ API» تحت واحفظه، وبعدين ارجع قصّر.",
-      need_domain: "{name} محتاج الدومين المفعّل في حسابك. اكتبه في قسم «مفتاح الـ API» تحت واحفظه الأول.",
+      need_key: "محتاج مفتاح {name} الأول. ضيفه من صفحة المنصات واحفظه، وبعدين ارجع قصّر.",
+      need_domain: "{name} محتاج الدومين المفعّل في حسابك. اكتبه في صفحة المنصات واحفظه الأول.",
       cuttly_1: "الرابط ده أصلًا من دومين تقصير، يعني هو قصير جاهز ومش محتاج تقصير تاني.",
       cuttly_2: "اللي دخلته ده مش رابط صالح. اتأكد من الرابط وحاول تاني.",
       cuttly_3: "الاسم المخصص ده مستخدم قبل كده. جرّب اسم تاني.",
@@ -739,19 +750,24 @@
       contact_facebook: "فيسبوك",
       contact_website: "الموقع",
       contact_docs: "توثيق المنصات",
+      about_text: "وصلة واجهة عربي وإنجليزي لتقصير الروابط عبر Cuttly وBitly وTinyURL وShort.io من مكان واحد: قصّر باسم مخصص، تابع النقرات في المنصات اللي بتدعمها، وخلي سجل روابطك معاك. كل مستخدم بيستخدم مفتاح الـ API بتاع حسابه في كل منصة، ولو عملت حساب روابطك ومفاتيحك هتتزامن وترجعلك على أي جهاز — ومن غير حساب كل حاجة بتفضل على جهازك، ومفاتيحك مبتتبعتش غير للمنصة اللي اخترتها.",
+      paste_aria: "لصق من الحافظة",
+      clear_aria: "مسح الرابط",
+      paste_failed: "معرفناش نقرا الحافظة — الصق الرابط يدوي (اضغط مطولًا ثم لصق).",
+      share_link: "مشاركة",
+      no_key_hint: "لسه مضفتش مفتاح {name}. ضيفه مرة واحدة وبعدها قصّر على طول.",
+      add_key_btn: "ضيف المفتاح",
+      no_domain_hint: "{name} محتاج دومينك المفعّل عشان يقصّر. ضيفه مرة واحدة وخلاص.",
+      add_domain_btn: "ضيف الدومين",
+      history_empty_cta: "قصّر أول رابط",
+      stats_pick: "أو اختار رابط من روابطي",
+      prov_key_saved: "المفتاح محفوظ",
     },
     en: {
       title: "Wasla — Shorten your links",
       lang_toggle: "🌐 العربية",
-      hero_h1: "Long link?<br>Shorten it<span class=\"red\">.</span>",
-      hero_p: "A simple interface for the most popular link shorteners: Cuttly, Bitly, TinyURL and Short.io. Shorten links, pick a custom name, and track clicks — using your own API key for each provider.",
-      chip1: "<b>4 providers</b> in one place",
-      chip2: "<b>Custom name</b> for your link",
-      chip3: "<b>Click</b> statistics",
-      chip4: "<b>History</b> of your links",
-      chip5: "Your key stays <b>yours</b>",
+      hero_h1: "Long link? Shorten it<span class=\"red\">.</span>",
       shorten_title: "Shorten a link",
-      shorten_sub: "Pick a provider, paste the long URL, and hit “Shorten link”. If no key is saved for that provider, we'll ask you to add it below first.",
       provider_label: "Provider",
       provider_aria: "Shortening provider",
       long_url: "Original URL",
@@ -784,9 +800,8 @@
       help_sub: "One minute and you're ready.",
       history_title: "Links I shortened here",
       clear_history: "Clear all history",
-      history_sub: "This history is stored only in your browser and will still be here when you return from the same device.",
+      history_sub: "Your links are saved here — and if you sign in, they sync and come back on any device.",
       search_placeholder: "Search your links…",
-      footer_text: "Wasla — an independent interface for Cuttly, Bitly, TinyURL and Short.io. Every user uses their own account key.",
       account_btn: "Account",
       account_title: "Your account & sync",
       account_sub: "Create an account so your links and keys sync and come back on any device. Without an account, everything stays on this device only, exactly as now.",
@@ -831,8 +846,8 @@
       key_saved_toast: "Key saved",
       key_deleted: "Your saved {name} key was deleted from this browser.",
       key_deleted_toast: "Key deleted",
-      need_key: "You need your {name} key first. Paste it in the “API Key” section below and save it, then come back and shorten.",
-      need_domain: "{name} needs the domain activated in your account. Enter it in the “API Key” section below and save it first.",
+      need_key: "You need your {name} key first. Add it on the Providers page, save it, then come back and shorten.",
+      need_domain: "{name} needs the domain activated in your account. Enter it on the Providers page and save it first.",
       cuttly_1: "That link is already from a shortening domain — it's already short and doesn't need shortening again.",
       cuttly_2: "What you entered isn't a valid URL. Check the link and try again.",
       cuttly_3: "That custom name is already taken. Try another one.",
@@ -915,6 +930,18 @@
       contact_facebook: "Facebook",
       contact_website: "Website",
       contact_docs: "Provider docs",
+      about_text: "Wasla is a bilingual Arabic/English link shortener for Cuttly, Bitly, TinyURL and Short.io in one place: shorten with custom names, track clicks where supported, and keep your link history with you. Every user brings their own API key for each provider. Create an account and your links and keys sync back on any device — without one, everything stays on this device, and your keys are only ever sent to the provider you chose.",
+      paste_aria: "Paste from clipboard",
+      clear_aria: "Clear URL",
+      paste_failed: "Could not read the clipboard — paste manually (long-press, then Paste).",
+      share_link: "Share",
+      no_key_hint: "You have not added your {name} key yet. Add it once, then shorten right away.",
+      add_key_btn: "Add key",
+      no_domain_hint: "{name} needs your activated domain to shorten. Add it once and you are set.",
+      add_domain_btn: "Add domain",
+      history_empty_cta: "Shorten your first link",
+      stats_pick: "Or pick a link from My Links",
+      prov_key_saved: "Key saved",
     }
   };
   var LANG = "en";
@@ -1012,13 +1039,18 @@
       var ta = document.createElement("textarea");
       ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); toast(doneMsg || t("copied")); }
-      catch(e){ toast(t("copy_failed")); }
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){}
+      toast(ok ? (doneMsg || t("copied")) : t("copy_failed"));
       document.body.removeChild(ta);
+      return ok;
     }
     if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(function(){ toast(doneMsg || t("copied")); }, fallback);
-    } else fallback();
+      return navigator.clipboard.writeText(text).then(
+        function(){ toast(doneMsg || t("copied")); return true; },
+        function(){ return fallback(); });
+    }
+    return Promise.resolve(fallback());
   }
 
   /* ---------- validation ---------- */
@@ -1102,6 +1134,12 @@
       b.appendChild(document.createTextNode(p.name));
       var sm = document.createElement("small"); sm.textContent = t("prov_" + pid + "_tag");
       b.appendChild(sm);
+      if (getKey(pid)){
+        var dot = document.createElement("span");
+        dot.className = "prov-key-dot"; dot.title = t("prov_key_saved");
+        dot.setAttribute("aria-label", t("prov_key_saved"));
+        b.appendChild(dot);
+      }
       b.addEventListener("click", function(){
         setProvider(pid);
         renderProviderButtons(); refreshProviderUI();
@@ -1132,6 +1170,22 @@
     });
     $("help-note").textContent = t("prov_" + pid + "_note");
     refreshKeyUI();
+    refreshKeyHint();
+  }
+  function refreshKeyHint(){
+    var pid = getProvider(), p = PROVIDERS[pid];
+    var hint = $("key-hint");
+    if (!getKey(pid)){
+      $("key-hint-text").textContent = t("no_key_hint", { name: p.name });
+      $("key-hint-btn").textContent = t("add_key_btn");
+      hint.dataset.target = "api-key";
+      hint.classList.add("show");
+    } else if (p.domain && p.domain.required && !getDomain(pid)){
+      $("key-hint-text").textContent = t("no_domain_hint", { name: p.name });
+      $("key-hint-btn").textContent = t("add_domain_btn");
+      hint.dataset.target = "provider-domain";
+      hint.classList.add("show");
+    } else hint.classList.remove("show");
   }
   function refreshKeyUI(){
     var pid = getProvider();
@@ -1151,17 +1205,17 @@
       var dom = $("provider-domain").value.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
       if (p.domain.required && !dom){
         showAlert($("key-alert"), t("key_saved_domain_needed", { name: p.name }));
-        refreshKeyUI(); return;
+        refreshKeyUI(); refreshKeyHint(); renderProviderButtons(); return;
       }
       setDomain(pid, dom);
     }
-    refreshKeyUI();
+    refreshKeyUI(); refreshKeyHint(); renderProviderButtons();
     showAlert($("key-alert"), t("key_saved", { name: p.name }), "ok");
     toast(t("key_saved_toast"));
   });
   $("key-delete").addEventListener("click", function(){
     var pid = getProvider();
-    delKey(pid); $("api-key").value = ""; refreshKeyUI();
+    delKey(pid); $("api-key").value = ""; refreshKeyUI(); refreshKeyHint(); renderProviderButtons();
     showAlert($("key-alert"), t("key_deleted", { name: PROVIDERS[pid].name }), "ok");
     toast(t("key_deleted_toast"));
   });
@@ -1254,8 +1308,29 @@
     });
   }
 
+  $("key-hint-btn").addEventListener("click", function(){
+    var target = $("key-hint").dataset.target || "api-key";
+    showPage("providers");
+    setTimeout(function(){ $(target).focus(); }, 350);
+  });
+  function syncClearBtn(){ $("clear-url").style.display = $("long-url").value ? "" : "none"; }
+  $("long-url").addEventListener("input", syncClearBtn);
+  $("clear-url").addEventListener("click", function(){
+    $("long-url").value = ""; syncClearBtn(); $("long-url").focus();
+  });
+  $("paste-url").addEventListener("click", function(){
+    if (!navigator.clipboard || !navigator.clipboard.readText){ toast(t("paste_failed")); $("long-url").focus(); return; }
+    navigator.clipboard.readText().then(function(txt){
+      txt = (txt || "").trim();
+      if (!txt){ toast(t("paste_failed")); return; }
+      $("long-url").value = txt; syncClearBtn(); hideAlert($("shorten-error"));
+      $("long-url").focus();
+    }).catch(function(){ toast(t("paste_failed")); $("long-url").focus(); });
+  });
+
   $("shorten-form").addEventListener("submit", function(ev){
     ev.preventDefault();
+    if ($("shorten-btn").disabled) return;
     var errEl = $("shorten-error"); hideAlert(errEl);
     $("result").classList.remove("show");
     var pid = getProvider();
@@ -1289,6 +1364,7 @@
       $("result-title").textContent = out.title || "";
       $("result-orig").textContent = out.full;
       $("result-stats").style.display = PROVIDERS[pid].stats ? "" : "none";
+      $("result-share").style.display = navigator.share ? "" : "none";
       $("result").classList.add("show");
       $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
 
@@ -1301,14 +1377,27 @@
     }).catch(function(e){
       setBusy(btn, false, t("shorten_btn"));
       showAlert(errEl, (e && e.msg) ? e.msg : networkMsg());
+      errEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
   });
-  $("result-copy").addEventListener("click", function(){ if (lastShort) copyText(lastShort, t("copied_short")); });
+  $("result-copy").addEventListener("click", function(){
+    if (!lastShort) return;
+    var btn = $("result-copy"), span = btn.querySelector("span");
+    copyText(lastShort, t("copied_short")).then(function(ok){
+      if (!ok || !span) return;
+      var old = span.textContent;
+      span.textContent = "✓ " + t("copied");
+      setTimeout(function(){ span.textContent = old; }, 1600);
+    });
+  });
+  $("result-share").addEventListener("click", function(){
+    if (lastShort && navigator.share) navigator.share({ url: lastShort }).catch(function(){});
+  });
   $("result-stats").addEventListener("click", function(){
     if (lastShort) lookupStats(lastShort, lastProvider, lastId);
   });
   $("result-another").addEventListener("click", function(){
-    $("long-url").value = ""; $("alias").value = "";
+    $("long-url").value = ""; $("alias").value = ""; syncClearBtn();
     $("result").classList.remove("show");
     $("long-url").focus();
     $("shorten-card").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1339,6 +1428,7 @@
     return d;
   }
   function runStats(providerHint, idHint){
+    if ($("stats-btn").disabled) return;
     var errEl = $("stats-error"); hideAlert(errEl);
     $("stat-grid").classList.remove("show");
     $("stats-meta").classList.remove("show");
@@ -1450,7 +1540,12 @@
     });
     if (!hist.length){
       var e = document.createElement("div"); e.className = "empty";
-      e.textContent = t("history_empty");
+      e.appendChild(document.createTextNode(t("history_empty")));
+      e.appendChild(document.createElement("br"));
+      var cta = document.createElement("a");
+      cta.className = "btn small primary"; cta.href = "#home";
+      cta.textContent = t("history_empty_cta");
+      e.appendChild(cta);
       list.appendChild(e); return;
     }
     if (!shown.length){
@@ -1536,6 +1631,9 @@
       try { history.pushState(null, "", "#" + name); } catch(e){ location.hash = name; }
     }
     try { window.scrollTo({ top: 0, behavior: "instant" }); } catch(e){ window.scrollTo(0, 0); }
+    if (name === "home" && window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches){
+      setTimeout(function(){ try { $("long-url").focus({ preventScroll: true }); } catch(e){} }, 60);
+    }
   }
   window.addEventListener("hashchange", function(){ showPage(pageFromHash()); });
   window.__waslaShowPage = showPage;
@@ -1567,10 +1665,12 @@
     if (window.__waslaRenderAccount) window.__waslaRenderAccount();
   }
   $("lang-toggle").addEventListener("click", function(){
+    var y = window.scrollY;
     LANG = LANG === "ar" ? "en" : "ar";
     try { localStorage.setItem("wasla_lang", LANG); } catch(e){}
     notifySync("settings");
     applyLang();
+    window.scrollTo(0, y);
   });
 
   $("account-btn").addEventListener("click", function(){ showPage("account"); });
@@ -1636,7 +1736,7 @@
    ============================================================ */
 
 // TODO: inject the real Firebase web config here (one place only).
-const FIREBASE_CONFIG = { apiKey:"TODO", authDomain:"TODO", projectId:"TODO", storageBucket:"TODO", messagingSenderId:"TODO", appId:"TODO" };
+const FIREBASE_CONFIG = { apiKey:"AIzaSyBMShG9VZUdg9f__hD_lUs1SC-P6hVkJgk", authDomain:"wasla-links.firebaseapp.com", projectId:"wasla-links", storageBucket:"wasla-links.firebasestorage.app", messagingSenderId:"518737509089", appId:"1:518737509089:web:87a37de476b7da155c55a0" };
 
 const $ = (id) => document.getElementById(id);
 const t = (k, vars) => (window.WaslaApp ? window.WaslaApp.t(k, vars) : k);
