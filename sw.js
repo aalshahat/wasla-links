@@ -1,7 +1,7 @@
 // Minimal service worker: enables installability and caches the app shell.
 // API requests (/api/) always go to the network and are never cached.
-const CACHE = "wasla-v2";
-const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/api/icon?size=192&v=2", "/api/icon?size=512&v=2"];
+const CACHE = "wasla-v3";
+const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/api/icon?size=192&v=3", "/api/icon?size=512&v=3"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
