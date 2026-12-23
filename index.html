@@ -176,13 +176,48 @@
   footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);color:var(--faint);font-size:13.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   footer a{color:var(--muted)}
 
-  .toast{
-    position:fixed;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    left:50%;transform:translate(-50%,16px);background:#fff;color:#0b0b0b;font-weight:700;font-size:14.5px;
-    padding:11px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;
-    box-shadow:0 10px 34px rgba(0,0,0,.55);max-width:calc(100vw - 32px);text-align:center;
+  /* floating toast notifications */
+  .toast-stack{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+    width:min(460px,calc(100vw - 24px));display:flex;flex-direction:column;gap:10px;z-index:200;pointer-events:none}
+  .toast-card{--toast-accent:#38bdf8;--toast-accent-dim:rgba(56,189,248,.16);
+    pointer-events:auto;position:relative;overflow:hidden;display:flex;align-items:flex-start;gap:12px;
+    background:rgba(24,24,24,.86);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+    border:1px solid rgba(255,255,255,.13);border-radius:16px;padding:14px 14px 16px;
+    box-shadow:0 18px 48px rgba(0,0,0,.6),0 2px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07);
+    animation:toast-in .38s cubic-bezier(.21,1.02,.55,1.15)}
+  .toast-card::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--toast-accent)}
+  .toast-card.success{--toast-accent:var(--ok);--toast-accent-dim:rgba(52,211,153,.16)}
+  .toast-card.error{--toast-accent:var(--accent);--toast-accent-dim:rgba(255,59,48,.16)}
+  .toast-card.info{--toast-accent:#38bdf8;--toast-accent-dim:rgba(56,189,248,.16)}
+  .toast-card.leaving{opacity:0;transform:translateY(-10px) scale(.98);transition:opacity .22s ease,transform .22s ease}
+  @keyframes toast-in{from{opacity:0;transform:translateY(-18px) scale(.97)}to{opacity:1;transform:none}}
+  .toast-ico{flex:none;width:36px;height:36px;border-radius:50%;background:var(--toast-accent-dim);color:var(--toast-accent);
+    display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .toast-body{flex:1;min-width:0;padding-top:1px}
+  .toast-title{font-family:"Cairo",sans-serif;font-weight:800;font-size:15.5px;line-height:1.35;color:var(--text)}
+  [lang="en"] .toast-title{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .toast-msg{color:var(--muted);font-size:14px;line-height:1.6;margin-top:2px;overflow-wrap:anywhere}
+  .toast-close{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid transparent;background:transparent;
+    color:var(--faint);font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;
+    transition:background .15s,color .15s,border-color .15s}
+  .toast-close:hover{background:rgba(255,255,255,.08);color:var(--text);border-color:var(--line2)}
+  .toast-progress{position:absolute;bottom:0;inset-inline-start:0;height:3px;width:100%;background:var(--toast-accent);
+    opacity:.85;transform-origin:left;animation:toast-progress linear forwards}
+  [dir="rtl"] .toast-progress{transform-origin:right}
+  @keyframes toast-progress{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+  .toast-card.paused .toast-progress{animation-play-state:paused}
+  .field-error{display:none;color:#ffb4ae;font-size:14px;margin:8px 0 0}
+  .field-error.show{display:block}
+  input[aria-invalid="true"]{border-color:var(--accent) !important}
+  @media (max-width:720px){
+    .toast-stack{top:calc(10px + env(safe-area-inset-top,0px));width:calc(100vw - 20px)}
+    .toast-card{padding:12px 12px 14px;border-radius:14px}
   }
-  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){
+    .toast-card{animation:none}
+    .toast-card.leaving{transition:none;transform:none}
+    .toast-progress{display:none}
+  }
 
   /* provider selector */
   .providers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 6px}
@@ -287,7 +322,6 @@
       border-radius:10px;min-height:52px;justify-content:center;text-align:center}
     .bottom-nav .nav-ico{font-size:19px}
     .wrap{padding-bottom:104px}
-    .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
     #installBtn{bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important}
     .contact-grid{grid-template-columns:1fr}
     .brand .brand-mark{font-size:11.5px;letter-spacing:.1em}
@@ -529,9 +563,10 @@
     <div id="account-signed-out">
       <label class="f" for="account-email" data-i18n="email_label">الإيميل</label>
       <div class="field">
-        <input type="email" id="account-email" class="ltr" placeholder="you@example.com" autocomplete="email" dir="ltr">
+        <input type="email" id="account-email" class="ltr" placeholder="you@example.com" autocomplete="email" dir="ltr" aria-describedby="account-email-error">
         <button class="btn primary" id="magic-link-btn" type="button" data-i18n="magic_link_btn">ابعتلي رابط الدخول</button>
       </div>
+      <p class="field-error" id="account-email-error" role="alert"></p>
       <p class="hint" data-i18n="magic_link_hint">هنبعتلك رابط على إيميلك، دوس عليه وتدخل على طول — من غير باسورد.</p>
       <div class="or-row"><span data-i18n="or_word">أو</span></div>
       <button class="btn big" id="google-btn" type="button" style="margin-top:8px"><span data-i18n="google_btn">الدخول بجوجل</span></button>
@@ -546,7 +581,6 @@
         <button class="btn small danger" id="sign-out-btn" type="button" style="margin-inline-start:auto" data-i18n="sign_out">تسجيل الخروج</button>
       </div>
     </div>
-    <div class="alert" id="account-alert" role="alert"></div>
     <div class="privacy">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
       <div data-i18n-html="account_privacy_html"><b>بياناتك خاصة بيك.</b> لما تسجل دخول، مفاتيحك وروابطك بتتحفظ في مساحتك الخاصة على Firestore، وحسابك انت بس اللي يقدر يقراها. ولو خرجت، التطبيق بيكمل محلي على جهازك.</div>
@@ -620,7 +654,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast" role="status"></div>
+<div class="toast-stack" id="toast-stack"></div>
 <button id="installBtn" hidden style="position:fixed;bottom:18px;inset-inline-end:18px;z-index:50;background:#ff3b30;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-family:inherit;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)" data-i18n="install_app">ثبّت التطبيق</button>
 
 <script>
@@ -698,6 +732,22 @@
       auth_error: "حصلت مشكلة في تسجيل الدخول ({code}). حاول تاني.",
       popup_blocked: "المتصفح حجب نافذة الدخول بجوجل. اسمح بالنوافذ المنبثقة للموقع ده وحاول تاني، أو استخدم رابط الإيميل.",
       sync_error: "المزامنة وقفت مؤقتًا، بس شغلك محفوظ على جهازك وهيتزامن لما الاتصال يرجع.",
+      toast_success: "تم بنجاح",
+      toast_error: "في مشكلة",
+      toast_info: "تنبيه",
+      check_email_title: "شيّك على إيميلك",
+      welcome_title: "أهلًا بيك",
+      signed_out_title: "تم تسجيل الخروج",
+      sign_in_error_title: "معرفناش نسجّل دخولك",
+      sign_in_cancelled_title: "اتلغى تسجيل الدخول",
+      sync_paused_title: "المزامنة وقفت مؤقتًا",
+      auth_unavailable_title: "تسجيل الدخول غير متاح",
+      popup_closed: "قفلت نافذة الدخول قبل ما تكمل. لو حابب تدخل، جرّب تاني أو استخدم رابط الإيميل.",
+      link_expired: "رابط الدخول ده انتهت صلاحيته. اطلب رابط جديد من صفحة الحساب وحاول تاني.",
+      link_invalid: "رابط الدخول ده مش صالح أو اتستخدم قبل كده. اطلب رابط جديد وحاول تاني.",
+      auth_network: "معرفناش نوصل لخدمة تسجيل الدخول. اتأكد من اتصالك بالإنترنت وحاول تاني.",
+      auth_too_many: "حاولت كتير في وقت قصير. استنى شوية وبعدين حاول تاني.",
+      auth_user_disabled: "الحساب ده موقوف ومش هيقدر يسجّل دخول. لو شايف إن ده غلط، تواصل معانا من صفحة التواصل.",
       install_app: "ثبّت التطبيق",
       copied: "اتنسخ",
       copy_failed: "النسخ منفعش، انسخه يدوي",
@@ -883,6 +933,22 @@
       auth_error: "Something went wrong signing in ({code}). Please try again.",
       popup_blocked: "Your browser blocked the Google sign-in popup. Allow popups for this site and retry, or use the email link instead.",
       sync_error: "Sync paused for a moment, but your work is saved on this device and will sync when the connection returns.",
+      toast_success: "Done",
+      toast_error: "Something went wrong",
+      toast_info: "Heads up",
+      check_email_title: "Check your email",
+      welcome_title: "Welcome",
+      signed_out_title: "Signed out",
+      sign_in_error_title: "Couldn't sign you in",
+      sign_in_cancelled_title: "Sign-in cancelled",
+      sync_paused_title: "Sync paused",
+      auth_unavailable_title: "Sign-in unavailable",
+      popup_closed: "You closed the sign-in window before finishing. Try again, or use the email link instead.",
+      link_expired: "That sign-in link has expired. Request a new one from the Account page and try again.",
+      link_invalid: "That sign-in link is invalid or was already used. Request a new one and try again.",
+      auth_network: "We couldn't reach the sign-in service. Check your internet connection and try again.",
+      auth_too_many: "Too many attempts in a short time. Wait a bit, then try again.",
+      auth_user_disabled: "This account is disabled and can't sign in. If you think that's a mistake, reach us from the Contact page.",
       install_app: "Install app",
       copied: "Copied",
       copy_failed: "Copy failed — copy it manually",
@@ -1073,11 +1139,73 @@
 
   /* ---------- dom helpers ---------- */
   function $(id){ return document.getElementById(id); }
-  var toastTimer = null;
-  function toast(msg){
-    var t = $("toast"); t.textContent = msg; t.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+  /* floating toast notifications: toast(msg, {type, title, duration, sticky}) */
+  var TOAST_ICONS = {
+    success: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    error: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v9"/><path d="M12 18.5h.01"/></svg>',
+    info: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 11v6"/><path d="M12 7.5h.01"/></svg>'
+  };
+  function toast(msg, opts){
+    opts = opts || {};
+    var type = (opts.type === "error" || opts.type === "info") ? opts.type : "success";
+    var stack = $("toast-stack");
+    if (!stack) return;
+    while (stack.children.length >= 3) dismissToast(stack.firstElementChild, true);
+    var card = document.createElement("div");
+    card.className = "toast-card " + type;
+    card.setAttribute("role", type === "error" ? "alert" : "status");
+    card.setAttribute("aria-live", type === "error" ? "assertive" : "polite");
+    var ico = document.createElement("span");
+    ico.className = "toast-ico"; ico.setAttribute("aria-hidden", "true");
+    ico.innerHTML = TOAST_ICONS[type];
+    var body = document.createElement("div"); body.className = "toast-body";
+    var title = document.createElement("div"); title.className = "toast-title";
+    title.textContent = opts.title || t(type === "error" ? "toast_error" : type === "info" ? "toast_info" : "toast_success");
+    var text = document.createElement("div"); text.className = "toast-msg";
+    text.textContent = msg;
+    body.appendChild(title); body.appendChild(text);
+    var close = document.createElement("button");
+    close.type = "button"; close.className = "toast-close"; close.textContent = "\u2715";
+    close.setAttribute("aria-label", t("close"));
+    close.addEventListener("click", function(){ dismissToast(card); });
+    card.appendChild(ico); card.appendChild(body); card.appendChild(close);
+    var duration = opts.sticky ? 0 : (opts.duration || (type === "error" ? 8000 : 4600));
+    if (duration > 0){
+      var bar = document.createElement("span");
+      bar.className = "toast-progress";
+      bar.style.animationDuration = duration + "ms";
+      card.appendChild(bar);
+      card._toastRemaining = duration;
+      card._toastStarted = Date.now();
+      card._toastTimer = setTimeout(function(){ dismissToast(card); }, duration);
+      var pause = function(){
+        if (!card._toastTimer) return;
+        clearTimeout(card._toastTimer); card._toastTimer = null;
+        card._toastRemaining -= Date.now() - card._toastStarted;
+        card.classList.add("paused");
+      };
+      var resume = function(){
+        if (card._toastTimer || card._toastRemaining == null) return;
+        card.classList.remove("paused");
+        card._toastStarted = Date.now();
+        card._toastTimer = setTimeout(function(){ dismissToast(card); }, Math.max(card._toastRemaining, 400));
+      };
+      card.addEventListener("mouseenter", pause);
+      card.addEventListener("mouseleave", resume);
+      card.addEventListener("focusin", pause);
+      card.addEventListener("focusout", resume);
+    }
+    stack.appendChild(card);
+    return card;
+  }
+  function dismissToast(card, instant){
+    if (!card || card._toastGone) return;
+    card._toastGone = true;
+    if (card._toastTimer) clearTimeout(card._toastTimer);
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (instant || reduce){ card.remove(); return; }
+    card.classList.add("leaving");
+    setTimeout(function(){ card.remove(); }, 230);
   }
   function showAlert(el, msg, kind){
     el.textContent = msg;
@@ -1097,13 +1225,13 @@
       document.body.appendChild(ta); ta.select();
       var ok = false;
       try { ok = document.execCommand("copy"); } catch(e){}
-      toast(ok ? (doneMsg || t("copied")) : t("copy_failed"));
+      toast(ok ? (doneMsg || t("copied")) : t("copy_failed"), { type: ok ? "success" : "error" });
       document.body.removeChild(ta);
       return ok;
     }
     if (navigator.clipboard && navigator.clipboard.writeText){
       return navigator.clipboard.writeText(text).then(
-        function(){ toast(doneMsg || t("copied")); return true; },
+        function(){ toast(doneMsg || t("copied"), { type: "success" }); return true; },
         function(){ return fallback(); });
     }
     return Promise.resolve(fallback());
@@ -1267,13 +1395,13 @@
     }
     refreshKeyUI(); refreshKeyHint(); renderProviderButtons();
     showAlert($("key-alert"), t("key_saved", { name: p.name }), "ok");
-    toast(t("key_saved_toast"));
+    toast(t("key_saved_toast"), { type: "success" });
   });
   $("key-delete").addEventListener("click", function(){
     var pid = getProvider();
     delKey(pid); $("api-key").value = ""; refreshKeyUI(); refreshKeyHint(); renderProviderButtons();
     showAlert($("key-alert"), t("key_deleted", { name: PROVIDERS[pid].name }), "ok");
-    toast(t("key_deleted_toast"));
+    toast(t("key_deleted_toast"), { type: "info" });
   });
   $("key-toggle").addEventListener("click", function(){
     var inp = $("api-key");
@@ -1375,13 +1503,13 @@
     $("long-url").value = ""; syncClearBtn(); $("long-url").focus();
   });
   $("paste-url").addEventListener("click", function(){
-    if (!navigator.clipboard || !navigator.clipboard.readText){ toast(t("paste_failed")); $("long-url").focus(); return; }
+    if (!navigator.clipboard || !navigator.clipboard.readText){ toast(t("paste_failed"), { type: "error" }); $("long-url").focus(); return; }
     navigator.clipboard.readText().then(function(txt){
       txt = (txt || "").trim();
-      if (!txt){ toast(t("paste_failed")); return; }
+      if (!txt){ toast(t("paste_failed"), { type: "error" }); return; }
       $("long-url").value = txt; syncClearBtn(); hideAlert($("shorten-error"));
       $("long-url").focus();
-    }).catch(function(){ toast(t("paste_failed")); $("long-url").focus(); });
+    }).catch(function(){ toast(t("paste_failed"), { type: "error" }); $("long-url").focus(); });
   });
 
 
@@ -1440,7 +1568,7 @@
       a.href = data; a.download = qrFilename(url);
       document.body.appendChild(a); a.click(); a.remove();
     }).catch(function(){
-      toast(t("qr_unavailable"));
+      toast(t("qr_unavailable"), { type: "error" });
     });
   }
   var resultQrUrl = "";
@@ -1472,7 +1600,7 @@
     $("qr-modal-close").focus();
     qrCanvas(url, 1024).then(function(canvas){
       if (qrModalUrl === url) $("qr-modal-img").src = canvas.toDataURL("image/png");
-    }).catch(function(){ toast(t("qr_unavailable")); closeQrModal(); });
+    }).catch(function(){ toast(t("qr_unavailable"), { type: "error" }); closeQrModal(); });
   }
   function closeQrModal(){
     var modal = $("qr-modal");
@@ -1553,7 +1681,7 @@
                      date: out.date, provider: pid, id: out.id || "" });
       setHistory(hist.slice(0, 200));
       renderHistory();
-      toast(t("shortened_toast"));
+      toast(t("shortened_toast"), { type: "success" });
     }).catch(function(e){
       setBusy(btn, false, t("shorten_btn"));
       showAlert(errEl, (e && e.msg) ? e.msg : networkMsg());
@@ -1769,7 +1897,7 @@
       actions.appendChild(open);
       actions.appendChild(histButton(t("delete_history"), "danger ghost", function(){
         setHistory(getHistory().filter(function(x){ return x.short !== h.short; }));
-        renderHistory(); toast(t("deleted_history_toast"));
+        renderHistory(); toast(t("deleted_history_toast"), { type: "info" });
       }));
       item.appendChild(actions);
       list.appendChild(item);
@@ -1785,7 +1913,7 @@
       return;
     }
     clearTimeout(clearTimer); clearArmed = false; btn.textContent = t("clear_history");
-    setHistory([]); renderHistory(); toast(t("history_cleared_toast"));
+    setHistory([]); renderHistory(); toast(t("history_cleared_toast"), { type: "info" });
   });
 
 
@@ -1860,6 +1988,7 @@
   /* bridge for the Firebase sync module */
   window.WaslaApp = {
     t: t,
+    toast: toast,
     getLang: function(){ return LANG; },
     getState: function(){
       return { provider: getProvider(), language: LANG, keys: getKeys(),
@@ -1931,6 +2060,7 @@ let knownCloudShorts = new Set();        // shortUrls known to exist in cloud
 let lastSyncedLinks = new Map();         // shortUrl -> JSON of cloud-shaped link
 let syncErrorShown = false;
 let firebaseUnavailable = false;
+let justSignedIn = false; // welcome toast only for a fresh sign-in, not a restored session
 
 function setSyncStatus(state){ // "local" | "on" | "unavailable"
   const st = $("sync-status");
@@ -1939,12 +2069,18 @@ function setSyncStatus(state){ // "local" | "on" | "unavailable"
     state === "on" ? t("sync_on") :
     state === "unavailable" ? t("sync_unavailable") : t("sync_local");
 }
-function accountAlert(msg, kind){
-  const el = $("account-alert");
-  el.textContent = msg;
-  el.className = "alert show " + (kind || "err");
+function authToast(msg, type, titleKey, opts){
+  const o = Object.assign({ type: type || "info" }, opts || {});
+  if (titleKey) o.title = t(titleKey);
+  if (window.WaslaApp && window.WaslaApp.toast) window.WaslaApp.toast(msg, o);
 }
-function clearAccountAlert(){ $("account-alert").className = "alert"; $("account-alert").textContent = ""; }
+function setEmailError(msg){
+  const el = $("account-email-error");
+  el.textContent = msg || "";
+  el.className = "field-error" + (msg ? " show" : "");
+  $("account-email").setAttribute("aria-invalid", msg ? "true" : "false");
+}
+function clearEmailError(){ setEmailError(""); }
 
 function renderAccount(){
   const signedIn = !!currentUser;
@@ -1979,7 +2115,7 @@ window.__waslaRenderAccount = renderAccount;
 function showUnavailable(){
   firebaseUnavailable = true;
   setSyncStatus("unavailable");
-  accountAlert(t("auth_unavailable"));
+  authToast(t("auth_unavailable"), "error", "auth_unavailable_title", { duration: 9000 });
   ["magic-link-btn", "google-btn"].forEach((id) => { $(id).disabled = true; });
 }
 
@@ -2068,7 +2204,7 @@ async function pushLinksDiff(){
 }
 function onSyncError(e){
   console.warn("[wasla-sync]", e && e.code ? e.code : e);
-  if (!syncErrorShown){ syncErrorShown = true; accountAlert(t("sync_error")); }
+  if (!syncErrorShown){ syncErrorShown = true; authToast(t("sync_error"), "error", "sync_paused_title", { duration: 9000 }); }
 }
 window.__waslaSyncNotify = (kind) => {
   if (!currentUser) return;
@@ -2152,13 +2288,32 @@ function stopListeners(){
 }
 
 /* ---------- auth actions ---------- */
-function authErrorMsg(e){
+function authErrorInfo(e){
   const code = (e && e.code) || "";
-  if (code === "auth/popup-blocked" || code === "auth/cancelled-popup-request")
-    return t("popup_blocked");
-  if (code === "auth/invalid-email") return t("invalid_email");
-  if (code === "auth/popup-closed-by-user") return null; // user changed their mind
-  return t("auth_error", { code: code || "unknown" });
+  if (code === "auth/popup-blocked")
+    return { msg: t("popup_blocked"), type: "error", titleKey: "sign_in_error_title" };
+  if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request")
+    return { msg: t("popup_closed"), type: "info", titleKey: "sign_in_cancelled_title" };
+  if (code === "auth/invalid-email" || code === "auth/missing-email")
+    return { msg: t("invalid_email"), type: "error", titleKey: "sign_in_error_title", emailField: true };
+  if (code === "auth/expired-action-code")
+    return { msg: t("link_expired"), type: "error", titleKey: "sign_in_error_title", duration: 9000 };
+  if (code === "auth/invalid-action-code" || code === "auth/invalid-continue-uri" ||
+      code === "auth/unauthorized-continue-uri" || code === "auth/missing-continue-uri")
+    return { msg: t("link_invalid"), type: "error", titleKey: "sign_in_error_title", duration: 9000 };
+  if (code === "auth/network-request-failed" || code === "auth/timeout")
+    return { msg: t("auth_network"), type: "error", titleKey: "sign_in_error_title" };
+  if (code === "auth/too-many-requests" || code === "auth/quota-exceeded")
+    return { msg: t("auth_too_many"), type: "error", titleKey: "sign_in_error_title" };
+  if (code === "auth/user-disabled")
+    return { msg: t("auth_user_disabled"), type: "error", titleKey: "sign_in_error_title", duration: 9000 };
+  return { msg: t("auth_error", { code: code || "unknown" }), type: "error", titleKey: "sign_in_error_title" };
+}
+function showAuthError(e){
+  const info = authErrorInfo(e);
+  if (info.emailField){ setEmailError(info.msg); $("account-email").focus(); }
+  authToast(info.msg, info.type, info.titleKey,
+    info.duration ? { duration: info.duration } : undefined);
 }
 
 async function init(){
@@ -2188,6 +2343,7 @@ async function init(){
       let email = localStorage.getItem("wasla_email_for_signin");
       if (!email) email = window.prompt(t("confirm_email_prompt")) || "";
       if (email){
+        justSignedIn = true;
         await fb.signInWithEmailLink(auth, email, location.href);
         localStorage.removeItem("wasla_email_for_signin");
       }
@@ -2195,21 +2351,26 @@ async function init(){
       if (window.__waslaShowPage) window.__waslaShowPage("account");
     }
   } catch (e) {
-    const msg = authErrorMsg(e);
-    if (msg) accountAlert(msg);
-    history.replaceState(null, "", location.origin + "/");
+    justSignedIn = false;
+    showAuthError(e);
+    history.replaceState(null, "", location.origin + "/#account");
+    if (window.__waslaShowPage) window.__waslaShowPage("account");
   }
 
   fb.onAuthStateChanged(auth, async (user) => {
     currentUser = user;
     renderAccount();
     if (user){
-      clearAccountAlert();
+      clearEmailError();
       try {
         await initialMerge(user);
         startListeners(user);
-        accountAlert(t("signed_in_as", { email: user.email || "" }), "ok");
-      } catch (e) { onSyncError(e); }
+        syncErrorShown = false;
+        if (justSignedIn){
+          justSignedIn = false;
+          authToast(t("signed_in_as", { email: user.email || "" }), "success", "welcome_title", { duration: 5600 });
+        }
+      } catch (e) { justSignedIn = false; onSyncError(e); }
     } else {
       stopListeners();
       initialMergeDone = false;
@@ -2218,10 +2379,20 @@ async function init(){
     }
   });
 
+  $("account-email").addEventListener("input", clearEmailError);
   $("magic-link-btn").addEventListener("click", async () => {
-    clearAccountAlert();
+    clearEmailError();
     const email = $("account-email").value.trim();
-    if (!email){ accountAlert(t("enter_email_first")); $("account-email").focus(); return; }
+    if (!email){
+      setEmailError(t("enter_email_first"));
+      authToast(t("enter_email_first"), "error", "sign_in_error_title");
+      $("account-email").focus(); return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      setEmailError(t("invalid_email"));
+      authToast(t("invalid_email"), "error", "sign_in_error_title");
+      $("account-email").focus(); return;
+    }
     const btn = $("magic-link-btn");
     btn.disabled = true;
     const idle = btn.textContent;
@@ -2232,10 +2403,9 @@ async function init(){
         handleCodeInApp: true
       });
       localStorage.setItem("wasla_email_for_signin", email);
-      accountAlert(t("magic_link_sent", { email }), "ok");
+      authToast(t("magic_link_sent", { email }), "info", "check_email_title", { duration: 7500 });
     } catch (e) {
-      const msg = authErrorMsg(e);
-      if (msg) accountAlert(msg);
+      showAuthError(e);
     } finally {
       btn.disabled = false;
       btn.textContent = idle;
@@ -2243,22 +2413,23 @@ async function init(){
   });
 
   $("google-btn").addEventListener("click", async () => {
-    clearAccountAlert();
+    clearEmailError();
+    justSignedIn = true;
     try {
       await fb.signInWithPopup(auth, new fb.GoogleAuthProvider());
     } catch (e) {
-      const msg = authErrorMsg(e);
-      if (msg) accountAlert(msg);
+      justSignedIn = false;
+      showAuthError(e);
     }
   });
 
   $("sign-out-btn").addEventListener("click", async () => {
     try {
       await fb.signOut(auth);
-      accountAlert(t("signed_out_msg"), "ok");
+      syncErrorShown = false;
+      authToast(t("signed_out_msg"), "info", "signed_out_title", { duration: 5600 });
     } catch (e) {
-      const msg = authErrorMsg(e);
-      if (msg) accountAlert(msg);
+      showAuthError(e);
     }
   });
 
