@@ -180,8 +180,8 @@ class AppStrings {
             "This counts toward Short.io's free limit: 1,000 links total over the account's life.");
       default:
         return _p(
-            "⚠️ الاسم ده هيتحسب من حد Cuttly المجاني: 3 أسماء مخصصة بس في الشهر (بيتصفّر أول الشهر).",
-            "⚠️ This name counts toward Cuttly's free limit: only 3 custom names/month (resets on the 1st).");
+            "⚠️ الاسم ده هيتحسب من حد Cuttly المجاني: 3 تعديلات اسم بس في الشهر (بيتصفّر أول الشهر). بعدها تقصّر عادي من غير اسم مخصص.",
+            "⚠️ This name counts toward Cuttly's free limit: only 3 name edits/month (resets on the 1st). After that, shortening without a custom name still works.");
     }
   }
 
