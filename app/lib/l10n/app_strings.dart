@@ -203,8 +203,8 @@ class AppStrings {
   String get sendMagicLink => _p("ابعت رابط الدخول", "Send magic link");
   String get sendingLink => _p("بنبعت الرابط...", "Sending link...");
   String magicLinkSent(String email) => _p(
-      "بعتنا رابط دخول لـ $email. افتحه من نفس الجهاز ده وهتدخل على طول.",
-      "We sent a sign-in link to $email. Open it on this device to sign in.");
+      "بعتنا رابط دخول لـ $email. افتحه من نفس الجهاز ده — ولو موصلش، شيّك على السبام.",
+      "We sent a sign-in link to $email. Open it on this device — if it is not there, check Spam.");
   String get orDivider => _p("أو", "or");
   String get continueGoogle => _p("المتابعة بحساب Google", "Continue with Google");
   String get signingIn => _p("بنسجل دخولك...", "Signing you in...");
