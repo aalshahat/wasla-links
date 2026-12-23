@@ -18,9 +18,6 @@ class TinyUrlProvider extends ShortenerProvider {
   String get id => "tinyurl";
   @override
   String get displayName => "TinyURL";
-  @override
-  String get keyHintAr =>
-      "اعمل API Token من صفحة المطورين في حساب TinyURL وفعّل صلاحية إنشاء الروابط.";
 
   @override
   String get helpUrl => "https://tinyurl.com/app/dev";
@@ -50,7 +47,7 @@ class TinyUrlProvider extends ShortenerProvider {
           )
           .timeout(const Duration(seconds: 25));
     } catch (_) {
-      throw const ProviderException(ShortenerProvider.networkErrorAr);
+      throw const ProviderException(ShortenerProvider.networkErrorKey);
     }
     final body = jsonDecode(res.body) as Map<String, dynamic>;
     final data = body["data"] as Map<String, dynamic>?;
@@ -63,11 +60,11 @@ class TinyUrlProvider extends ShortenerProvider {
     }
     final errors = (body["errors"] as List?)?.join(" ") ?? "";
     if (errors.toLowerCase().contains("alias")) {
-      throw const ProviderException(
-          "الاسم المخصص مستخدم قبل كده. اختار اسم تاني.");
+      throw const ProviderException("alias_taken");
     }
     throw ProviderException(
-      ShortenerProvider.arabicHttpError(res.statusCode, displayName),
+      ShortenerProvider.httpErrorKey(res.statusCode),
+      providerName: displayName,
       statusCode: res.statusCode,
     );
   }

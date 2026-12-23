@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 
+import "../l10n/app_strings.dart";
 import "../models/short_link.dart";
 import "../providers/provider_registry.dart";
 import "../services/app_state.dart";
@@ -19,26 +20,28 @@ class _LinksScreenState extends State<LinksScreen> {
   String _query = "";
   String? _providerFilter;
 
+  AppStrings get s => AppStrings(widget.state.language);
+
   Future<void> _confirmDelete(String linkId, String shortUrl) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text("حذف الرابط من روابطي؟"),
+        title: Text(s.deleteFromMine),
         content: Text(
-            "هنشيل $shortUrl من قائمتك في وصلة بس، والرابط نفسه هيفضل شغال عند المنصة."),
+            s.deleteBody(shortUrl)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text("إلغاء")),
+              child: Text(s.cancel)),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text("حذف")),
+              child: Text(s.delete)),
         ],
       ),
     );
     if (ok == true && mounted) {
       await widget.state.deleteLink(linkId);
-      if (mounted) showSnack(context, "اتحذف الرابط من روابطك.");
+      if (mounted) showSnack(context, s.linkDeleted);
     }
   }
 
@@ -53,15 +56,16 @@ class _LinksScreenState extends State<LinksScreen> {
     );
     if (!mounted) return;
     if (stats == null) {
-      showSnack(context, "إحصائيات ${provider.displayName} غير متاحة للرابط ده.");
+      showSnack(context, s.statsUnavailable(provider.displayName));
       return;
     }
     await widget.state.updateClicks(link.id!, stats.clicks);
-    if (mounted) showSnack(context, "اتحدثت النقرات: ${stats.clicks}.");
+    if (mounted) showSnack(context, s.clicksUpdated(stats.clicks));
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = this.s;
     var links = widget.state.links;
     if (_providerFilter != null) {
       links = links.where((l) => l.provider == _providerFilter).toList();
@@ -81,15 +85,15 @@ class _LinksScreenState extends State<LinksScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text("روابطي (${widget.state.links.length})",
+              Text(s.myLinksCount(widget.state.links.length),
                   style: const TextStyle(
                       fontSize: 24, fontWeight: FontWeight.w800)),
               const SizedBox(height: 14),
               TextField(
                 onChanged: (v) => setState(() => _query = v.trim()),
-                decoration: const InputDecoration(
-                  hintText: "ابحث في روابطك...",
-                  prefixIcon: Icon(Icons.search),
+                decoration: InputDecoration(
+                  hintText: s.searchLinks,
+                  prefixIcon: const Icon(Icons.search),
                 ),
               ),
               const SizedBox(height: 12),
@@ -98,7 +102,7 @@ class _LinksScreenState extends State<LinksScreen> {
                 child: Row(
                   children: [
                     ChoiceChip(
-                      label: const Text("الكل"),
+                      label: Text(s.all),
                       selected: _providerFilter == null,
                       onSelected: (_) =>
                           setState(() => _providerFilter = null),
@@ -123,14 +127,9 @@ class _LinksScreenState extends State<LinksScreen> {
           child: links.isEmpty
               ? EmptyState(
                   icon: Icons.link_off_outlined,
-                  titleAr: widget.state.links.isEmpty
-                      ? "لسه معندكش روابط"
-                      : "مفيش روابط مطابقة",
-                  subtitleAr: widget.state.links.isEmpty
-                      ? "قصّر أول رابط ليك وهيظهر هنا على جهازك."
-                      : "جرّب كلمة بحث تانية أو غيّر فلتر المنصة.",
-                  actionLabelAr:
-                      widget.state.links.isEmpty ? "قصّر رابط" : null,
+                  title: widget.state.links.isEmpty ? s.noLinksYet : s.noMatches,
+                  subtitle: widget.state.links.isEmpty ? s.noLinksSub : s.noMatchesSub,
+                  actionLabel: widget.state.links.isEmpty ? s.shortenALink : null,
                   onAction: widget.state.links.isEmpty ? widget.onCreate : null,
                 )
               : ListView.separated(

@@ -1,5 +1,7 @@
 import "package:flutter/material.dart";
+import "package:intl/intl.dart";
 
+import "../l10n/app_strings.dart";
 import "../providers/provider_registry.dart";
 import "../services/app_state.dart";
 import "../theme/app_theme.dart";
@@ -16,6 +18,8 @@ class StatsScreen extends StatefulWidget {
 
 class _StatsScreenState extends State<StatsScreen> {
   bool _refreshing = false;
+
+  AppStrings get s => AppStrings(widget.state.language);
 
   Future<void> _refreshAll() async {
     setState(() => _refreshing = true);
@@ -37,11 +41,12 @@ class _StatsScreenState extends State<StatsScreen> {
     if (!mounted) return;
     setState(() => _refreshing = false);
     showSnack(context,
-        updated == 0 ? "مفيش إحصائيات جديدة متاحة." : "اتحدثت إحصائيات $updated رابط.");
+        updated == 0 ? s.noNewStats : s.statsUpdated(updated));
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = this.s;
     final links = widget.state.links;
     final totalClicks = links.fold<int>(0, (sum, l) => sum + l.clicks);
     final top = [...links]..sort((a, b) => b.clicks.compareTo(a.clicks));
@@ -54,12 +59,12 @@ class _StatsScreenState extends State<StatsScreen> {
       children: [
         Row(
           children: [
-            const Expanded(
-              child: Text("الإحصائيات",
+            Expanded(
+              child: Text(s.statsTitle,
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
             ),
             IconButton(
-              tooltip: "تحديث النقرات من المنصات",
+              tooltip: s.refreshTooltip,
               onPressed: _refreshing ? null : _refreshAll,
               icon: _refreshing
                   ? const SizedBox(
@@ -72,16 +77,16 @@ class _StatsScreenState extends State<StatsScreen> {
           ],
         ),
         const SizedBox(height: 6),
-        const Text(
-          "نقرات روابطك عبر كل المنصات. التحديث المباشر متاح لـ Cuttly وBitly.",
+        Text(
+          s.statsSub,
           style: TextStyle(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 20),
         Row(
           children: [
-            Expanded(child: _StatCard(labelAr: "إجمالي النقرات", value: "$totalClicks", icon: Icons.touch_app_outlined)),
+            Expanded(child: _StatCard(label: s.totalClicks, value: NumberFormat.decimalPattern(s.lang).format(totalClicks), icon: Icons.touch_app_outlined)),
             const SizedBox(width: 12),
-            Expanded(child: _StatCard(labelAr: "إجمالي الروابط", value: "${links.length}", icon: Icons.link)),
+            Expanded(child: _StatCard(label: s.totalLinks, value: NumberFormat.decimalPattern(s.lang).format(links.length), icon: Icons.link)),
           ],
         ),
         const SizedBox(height: 12),
@@ -89,18 +94,18 @@ class _StatsScreenState extends State<StatsScreen> {
           children: [
             Expanded(
               child: _StatCard(
-                labelAr: "منصات مستخدمة",
-                value: "${byProvider.length}",
+                label: s.providersUsed,
+                value: NumberFormat.decimalPattern(s.lang).format(byProvider.length),
                 icon: Icons.hub_outlined,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _StatCard(
-                labelAr: "متوسط النقرات",
+                label: s.avgClicks,
                 value: links.isEmpty
                     ? "0"
-                    : (totalClicks / links.length).toStringAsFixed(1),
+                    : NumberFormat.decimalPattern(s.lang).format(totalClicks / links.length),
                 icon: Icons.bar_chart_outlined,
               ),
             ),
@@ -108,7 +113,7 @@ class _StatsScreenState extends State<StatsScreen> {
         ),
         if (byProvider.isNotEmpty) ...[
           const SizedBox(height: 26),
-          const SectionTitle("الروابط حسب المنصة"),
+          SectionTitle(s.linksByProvider),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(18),
@@ -118,7 +123,7 @@ class _StatsScreenState extends State<StatsScreen> {
                     Row(
                       children: [
                         Expanded(child: Text(providerById(entry.key).displayName)),
-                        Text("${entry.value} رابط",
+                        Text(s.linksCount(entry.value),
                             style: const TextStyle(
                                 color: AppColors.textSecondary)),
                       ],
@@ -139,12 +144,12 @@ class _StatsScreenState extends State<StatsScreen> {
           ),
         ],
         const SizedBox(height: 26),
-        const SectionTitle("الأعلى نقرات"),
+        SectionTitle(s.topClicked),
         if (top.isEmpty)
-          const EmptyState(
+          EmptyState(
             icon: Icons.bar_chart_outlined,
-            titleAr: "لسه مفيش بيانات",
-            subtitleAr: "قصّر روابط وشاركها، وهتظهر إحصائياتها هنا.",
+            title: s.noDataYet,
+            subtitle: s.noDataSub,
           )
         else
           for (final link in top.take(5)) ...[
@@ -158,12 +163,12 @@ class _StatsScreenState extends State<StatsScreen> {
 
 class _StatCard extends StatelessWidget {
   const _StatCard({
-    required this.labelAr,
+    required this.label,
     required this.value,
     required this.icon,
   });
 
-  final String labelAr;
+  final String label;
   final String value;
   final IconData icon;
 
@@ -181,7 +186,7 @@ class _StatCard extends StatelessWidget {
                 style:
                     const TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
             const SizedBox(height: 2),
-            Text(labelAr,
+            Text(label,
                 style: const TextStyle(color: AppColors.textSecondary)),
           ],
         ),

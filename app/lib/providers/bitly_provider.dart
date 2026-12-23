@@ -23,10 +23,6 @@ class BitlyProvider extends ShortenerProvider {
   @override
   String get displayName => "Bitly";
   @override
-  String get keyHintAr =>
-      "اعمل Access Token من إعدادات Bitly: Settings ثم Developer ثم API.";
-  @override
-  @override
   String get helpUrl => "https://app.bitly.com/settings/api/";
   @override
   bool get supportsStats => true;
@@ -56,7 +52,7 @@ class BitlyProvider extends ShortenerProvider {
           .post(uri, headers: _headers(apiKey), body: jsonEncode(payload))
           .timeout(const Duration(seconds: 25));
     } catch (_) {
-      throw const ProviderException(ShortenerProvider.networkErrorAr);
+      throw const ProviderException(ShortenerProvider.networkErrorKey);
     }
     final body = jsonDecode(res.body) as Map<String, dynamic>;
     if (res.statusCode == 200 || res.statusCode == 201) {
@@ -68,7 +64,8 @@ class BitlyProvider extends ShortenerProvider {
       );
     }
     throw ProviderException(
-      ShortenerProvider.arabicHttpError(res.statusCode, displayName),
+      ShortenerProvider.httpErrorKey(res.statusCode),
+      providerName: displayName,
       statusCode: res.statusCode,
     );
   }

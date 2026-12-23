@@ -26,10 +26,6 @@ class CuttlyProvider extends ShortenerProvider {
   @override
   String get displayName => "Cuttly";
   @override
-  String get keyHintAr =>
-      "هتلاقي مفتاحك في حساب Cuttly من صفحة Edit Account.";
-  @override
-  @override
   String get helpUrl => "https://cutt.ly/edit";
   @override
   bool get supportsStats => true;
@@ -52,7 +48,7 @@ class CuttlyProvider extends ShortenerProvider {
       final res = await http.get(uri).timeout(const Duration(seconds: 25));
       body = jsonDecode(res.body) as Map<String, dynamic>;
     } catch (_) {
-      throw const ProviderException(ShortenerProvider.networkErrorAr);
+      throw const ProviderException(ShortenerProvider.networkErrorKey);
     }
     final url = body["url"] as Map<String, dynamic>?;
     final status = (url?["status"] as num?)?.toInt();
@@ -63,27 +59,27 @@ class CuttlyProvider extends ShortenerProvider {
         title: url["title"] as String?,
       );
     }
-    throw ProviderException(_statusMessage(status));
+    throw ProviderException(_statusKey(status), providerName: displayName);
   }
 
-  String _statusMessage(int? status) {
+  String _statusKey(int? status) {
     switch (status) {
       case 1:
-        return "الرابط ده اتقصّر قبل كده بنفس الاسم.";
+        return "cuttly_already";
       case 2:
-        return "الرابط المدخل غير صحيح.";
+        return "cuttly_invalid_url";
       case 3:
-        return "الاسم المخصص مستخدم قبل كده. اختار اسم تاني.";
+        return "alias_taken";
       case 4:
-        return "مفتاح الـ API بتاع Cuttly غير صحيح. راجعه من صفحة المنصات.";
+        return "cuttly_bad_key";
       case 5:
-        return "الرابط ده محظور عند Cuttly ومش هيتقصّر.";
+        return "cuttly_blocked";
       case 6:
-        return "الرابط ده من نطاق محظور عند Cuttly.";
+        return "cuttly_blocked_domain";
       case 8:
-        return "وصلت لحد طلبات خطتك في Cuttly. استنى دقيقة وحاول تاني.";
+        return "cuttly_limit";
       default:
-        return "Cuttly رفض الطلب. اتأكد من الرابط والمفتاح وحاول تاني.";
+        return "cuttly_rejected";
     }
   }
 

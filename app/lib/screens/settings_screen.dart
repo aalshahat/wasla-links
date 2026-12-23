@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 
+import "../l10n/app_strings.dart";
 import "../providers/provider_registry.dart";
 import "../services/app_state.dart";
 import "../theme/app_theme.dart";
@@ -9,35 +10,37 @@ class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, required this.state});
   final AppState state;
 
+  AppStrings get s => AppStrings(state.language);
+
   Future<void> _confirmClear(BuildContext context) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text("مسح كل البيانات؟"),
-        content: const Text(
-            "هنمسح روابطك ومفاتيح المنصات وإعداداتك من الجهاز ده نهائيًا. الروابط نفسها هتفضل شغالة عند المنصات."),
+        title: Text(s.clearTitle),
+        content: Text(s.clearBody),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text("إلغاء")),
+              child: Text(s.cancel)),
           FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text("مسح الكل")),
+              child: Text(s.clearConfirm)),
         ],
       ),
     );
     if (ok == true) {
       await state.clearAllData();
-      if (context.mounted) showSnack(context, "اتمسحت كل البيانات من الجهاز.");
+      if (context.mounted) showSnack(context, s.cleared);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = this.s;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
       children: [
-        const Text("الإعدادات",
+        Text(s.settingsTitle,
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
         const SizedBox(height: 20),
         Card(
@@ -46,19 +49,39 @@ class SettingsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SectionTitle("عن وصلة"),
-                const Row(
+                SectionTitle(s.language),
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: "ar", label: Text("العربية")),
+                    ButtonSegment(value: "en", label: Text("English")),
+                  ],
+                  selected: {state.language},
+                  onSelectionChanged: (sel) => state.setLanguage(sel.first),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SectionTitle(s.about),
+                Row(
                   children: [
-                    WaslaLogo(size: 56),
+                    const WaslaLogo(size: 56),
                     SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text("وصلة — Wasla Links",
+                          Text("Wasla Links",
                               style: TextStyle(
                                   fontSize: 17, fontWeight: FontWeight.w700)),
-                          Text("الإصدار 2.0.0",
+                          Text(s.version,
                               style:
                                   TextStyle(color: AppColors.textSecondary)),
                         ],
@@ -67,8 +90,8 @@ class SettingsScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 14),
-                const Text(
-                  "تطبيق عربي لاختصار الروابط عبر Cuttly وBitly وTinyURL وShort.io، كل منصة بمفتاح حسابك الخاص. مفيش تسجيل دخول: مفاتيحك وروابطك محفوظة على جهازك بس ومبتطلعش براه.",
+                Text(
+                  s.aboutBody,
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
               ],
@@ -82,17 +105,17 @@ class SettingsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SectionTitle("بياناتك على الجهاز"),
-                Text("روابط محفوظة: ${state.links.length}",
+                SectionTitle(s.yourData),
+                Text(s.savedLinks(state.links.length),
                     style: const TextStyle(color: AppColors.textSecondary)),
                 Text(
-                    "المنصة الافتراضية: ${providerById(state.defaultProvider).displayName}",
+                    s.defaultProviderIs(providerById(state.defaultProvider).displayName),
                     style: const TextStyle(color: AppColors.textSecondary)),
                 const SizedBox(height: 16),
                 OutlinedButton.icon(
                   onPressed: () => _confirmClear(context),
                   icon: const Icon(Icons.delete_outline, color: AppColors.red),
-                  label: const Text("مسح كل البيانات",
+                  label: Text(s.clearAll,
                       style: TextStyle(color: AppColors.red)),
                 ),
               ],

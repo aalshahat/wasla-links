@@ -3,6 +3,7 @@ import "package:flutter/services.dart";
 import "package:share_plus/share_plus.dart";
 import "package:url_launcher/url_launcher.dart";
 
+import "../l10n/app_strings.dart";
 import "../theme/app_theme.dart";
 
 void showSnack(BuildContext context, String message) {
@@ -11,19 +12,19 @@ void showSnack(BuildContext context, String message) {
   );
 }
 
-Future<void> copyText(BuildContext context, String text, String doneAr) async {
+Future<void> copyText(BuildContext context, String text, String doneMsg) async {
   await Clipboard.setData(ClipboardData(text: text));
-  if (context.mounted) showSnack(context, doneAr);
+  if (context.mounted) showSnack(context, doneMsg);
 }
 
-Future<void> shareLink(String shortUrl) =>
-    Share.share(shortUrl, subject: "رابط قصير من وصلة");
+Future<void> shareLink(BuildContext context, String shortUrl) =>
+    Share.share(shortUrl, subject: AppStrings.of(context).shareSubject);
 
 Future<void> openLink(BuildContext context, String url) async {
   final uri = Uri.tryParse(url);
   if (uri == null ||
       !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-    if (context.mounted) showSnack(context, "معرفناش نفتح الرابط.");
+    if (context.mounted) showSnack(context, AppStrings.of(context).cantOpen);
   }
 }
 
@@ -31,16 +32,16 @@ class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
     required this.icon,
-    required this.titleAr,
-    required this.subtitleAr,
-    this.actionLabelAr,
+    required this.title,
+    required this.subtitle,
+    this.actionLabel,
     this.onAction,
   });
 
   final IconData icon;
-  final String titleAr;
-  final String subtitleAr;
-  final String? actionLabelAr;
+  final String title;
+  final String subtitle;
+  final String? actionLabel;
   final VoidCallback? onAction;
 
   @override
@@ -61,17 +62,17 @@ class EmptyState extends StatelessWidget {
               child: Icon(icon, size: 40, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 18),
-            Text(titleAr,
+            Text(title,
                 style:
                     const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                 textAlign: TextAlign.center),
             const SizedBox(height: 8),
-            Text(subtitleAr,
+            Text(subtitle,
                 style: const TextStyle(color: AppColors.textSecondary),
                 textAlign: TextAlign.center),
-            if (actionLabelAr != null && onAction != null) ...[
+            if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 20),
-              FilledButton(onPressed: onAction, child: Text(actionLabelAr!)),
+              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
           ],
         ),
@@ -81,8 +82,8 @@ class EmptyState extends StatelessWidget {
 }
 
 class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.textAr, {super.key, this.trailing});
-  final String textAr;
+  const SectionTitle(this.text, {super.key, this.trailing});
+  final String text;
   final Widget? trailing;
 
   @override
@@ -92,7 +93,7 @@ class SectionTitle extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(textAr,
+            child: Text(text,
                 style:
                     const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
           ),

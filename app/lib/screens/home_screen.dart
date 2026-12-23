@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 
+import "../l10n/app_strings.dart";
 import "../models/short_link.dart";
 import "../providers/provider_registry.dart";
 import "../providers/shortener_provider.dart";
@@ -40,13 +41,15 @@ class _HomeScreenState extends State<HomeScreen> {
   String get _selectedId =>
       _providerId ?? widget.state.defaultProvider;
 
+  AppStrings get s => AppStrings(widget.state.language);
+
   Future<void> _shorten() async {
     if (!_form.currentState!.validate()) return;
     final provider = providerById(_selectedId);
     final key = widget.state.keyFor(provider.id);
     if (key == null) {
       showSnack(context,
-          "ضيف مفتاح ${provider.displayName} الأول من صفحة المنصات.");
+          s.addKeyFirst(provider.displayName));
       widget.onOpenProviders();
       return;
     }
@@ -78,11 +81,11 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() => _result = saved);
       _url.clear();
       _alias.clear();
-      showSnack(context, "اتقصّر الرابط واتحفظ في روابطك.");
+      showSnack(context, s.shortenedSaved);
     } on ProviderException catch (e) {
-      if (mounted) showSnack(context, e.messageAr);
+      if (mounted) showSnack(context, s.providerError(e.errorKey, provider: e.providerName, code: e.statusCode));
     } catch (_) {
-      if (mounted) showSnack(context, ShortenerProvider.networkErrorAr);
+      if (mounted) showSnack(context, s.providerError(ShortenerProvider.networkErrorKey));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -90,17 +93,18 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = this.s;
     final recent = widget.state.links.take(3).toList();
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
       children: [
         Text(
-          "أهلًا بيك في وصلة",
+          s.welcome,
           style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 4),
-        const Text(
-          "الصق الرابط الطويل واختار المنصة، وهنقصّره بمفتاحك الخاص.",
+        Text(
+          s.welcomeSub,
           style: TextStyle(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 22),
@@ -112,21 +116,21 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SectionTitle("تقصير رابط جديد"),
+                  SectionTitle(s.shortenNew),
                   TextFormField(
                     controller: _url,
                     keyboardType: TextInputType.url,
                     textDirection: TextDirection.ltr,
-                    decoration: const InputDecoration(
-                      labelText: "الرابط الطويل",
+                    decoration: InputDecoration(
+                      labelText: s.longUrl,
                       hintText: "https://example.com/very/long/link",
-                      prefixIcon: Icon(Icons.link),
+                      prefixIcon: const Icon(Icons.link),
                     ),
                     validator: (v) {
                       final value = v?.trim() ?? "";
-                      if (value.isEmpty) return "الصق الرابط الأول.";
+                      if (value.isEmpty) return s.pasteUrlFirst;
                       if (!value.contains(".")) {
-                        return "اكتب رابط صحيح.";
+                        return s.enterValidUrl;
                       }
                       return null;
                     },
@@ -135,22 +139,22 @@ class _HomeScreenState extends State<HomeScreen> {
                   TextFormField(
                     controller: _alias,
                     textDirection: TextDirection.ltr,
-                    decoration: const InputDecoration(
-                      labelText: "اسم مخصص (اختياري)",
+                    decoration: InputDecoration(
+                      labelText: s.customAlias,
                       hintText: "my-link",
-                      prefixIcon: Icon(Icons.badge_outlined),
+                      prefixIcon: const Icon(Icons.badge_outlined),
                     ),
                     validator: (v) {
                       final value = v?.trim() ?? "";
                       if (value.isEmpty) return null;
                       if (!RegExp(r"^[A-Za-z0-9_-]+$").hasMatch(value)) {
-                        return "الاسم المخصص حروف وأرقام وشرطة بس.";
+                        return s.aliasInvalid;
                       }
                       return null;
                     },
                   ),
                   const SizedBox(height: 16),
-                  const Text("المنصة",
+                  Text(s.provider,
                       style: TextStyle(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 10),
                   Wrap(
@@ -173,7 +177,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   if (widget.state.keyFor(_selectedId) == null) ...[
                     const SizedBox(height: 12),
                     Text(
-                      "لسه مضفتش مفتاح ${providerById(_selectedId).displayName}. ضيفه من صفحة المنصات عشان تقدر تقصّر.",
+                      s.missingKeyHint(providerById(_selectedId).displayName),
                       style: const TextStyle(color: AppColors.accent),
                     ),
                   ],
@@ -188,7 +192,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 strokeWidth: 2.4, color: Colors.white),
                           )
                         : const Icon(Icons.content_cut),
-                    label: Text(_busy ? "بنقصّر..." : "قصّر الرابط"),
+                    label: Text(_busy ? s.shortening : s.shortenBtn),
                   ),
                 ],
               ),
@@ -197,12 +201,12 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         if (_result != null) ...[
           const SizedBox(height: 22),
-          const SectionTitle("رابطك القصير جاهز"),
+          SectionTitle(s.yourShortReady),
           LinkCard(link: _result!),
         ],
         if (recent.isNotEmpty) ...[
           const SizedBox(height: 26),
-          const SectionTitle("أحدث روابطك"),
+          SectionTitle(s.recentLinks),
           for (final link in recent) ...[
             LinkCard(link: link),
             const SizedBox(height: 12),

@@ -1,5 +1,6 @@
 import "package:flutter/material.dart";
 
+import "../l10n/app_strings.dart";
 import "../providers/provider_registry.dart";
 import "../providers/shortener_provider.dart";
 import "../services/app_state.dart";
@@ -12,14 +13,15 @@ class ProvidersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings(state.language);
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
       children: [
-        const Text("المنصات والمفاتيح",
+        Text(s.providersTitle,
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
         const SizedBox(height: 6),
-        const Text(
-          "كل منصة بتشتغل بمفتاح حسابك الخاص. مفاتيحك محفوظة على جهازك بس، ومبتطلعش براه.",
+        Text(
+          s.providersSub,
           style: TextStyle(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 20),
@@ -61,13 +63,15 @@ class _ProviderCardState extends State<_ProviderCard> {
     super.dispose();
   }
 
+  AppStrings get s => AppStrings(widget.state.language);
+
   Future<void> _save() async {
     if (_key.text.trim().isEmpty) {
-      showSnack(context, "الصق مفتاح ${widget.provider.displayName} الأول.");
+      showSnack(context, s.pasteKeyFirst(widget.provider.displayName));
       return;
     }
     if (widget.provider.requiresDomain && _domain.text.trim().isEmpty) {
-      showSnack(context, "${widget.provider.displayName} محتاج النطاق المرتبط بحسابك.");
+      showSnack(context, s.needsDomain(widget.provider.displayName));
       return;
     }
     setState(() => _busy = true);
@@ -78,13 +82,13 @@ class _ProviderCardState extends State<_ProviderCard> {
     }
     if (!mounted) return;
     setState(() => _busy = false);
-    showSnack(context, "اتحفظ مفتاح ${widget.provider.displayName} على جهازك.");
+    showSnack(context, s.keySaved(widget.provider.displayName));
   }
 
   /// Tests the key by shortening example.com on the provider.
   Future<void> _test() async {
     if (_key.text.trim().isEmpty) {
-      showSnack(context, "الصق المفتاح الأول عشان نختبره.");
+      showSnack(context, s.pasteKeyToTest);
       return;
     }
     setState(() => _busy = true);
@@ -96,12 +100,12 @@ class _ProviderCardState extends State<_ProviderCard> {
       );
       if (mounted) {
         showSnack(context,
-            "مفتاح ${widget.provider.displayName} شغال تمام. اتعمل رابط تجريبي عند المنصة.");
+            s.keyWorks(widget.provider.displayName));
       }
     } on ProviderException catch (e) {
-      if (mounted) showSnack(context, e.messageAr);
+      if (mounted) showSnack(context, s.providerError(e.errorKey, provider: e.providerName, code: e.statusCode));
     } catch (_) {
-      if (mounted) showSnack(context, ShortenerProvider.networkErrorAr);
+      if (mounted) showSnack(context, s.providerError(ShortenerProvider.networkErrorKey));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -111,11 +115,12 @@ class _ProviderCardState extends State<_ProviderCard> {
     await widget.state.deleteProviderKey(widget.provider.id);
     if (!mounted) return;
     setState(() => _key.clear());
-    showSnack(context, "اتحذف مفتاح ${widget.provider.displayName}.");
+    showSnack(context, s.keyDeleted(widget.provider.displayName));
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = this.s;
     final provider = widget.provider;
     final connected = widget.state.keyFor(provider.id) != null;
     final isDefault =
@@ -153,7 +158,7 @@ class _ProviderCardState extends State<_ProviderCard> {
                           style: const TextStyle(
                               fontSize: 17, fontWeight: FontWeight.w700)),
                       Text(
-                        connected ? "متصلة بمفتاحك" : "لسه مش متصلة",
+                        connected ? s.connected : s.notConnected,
                         style: TextStyle(
                           color: connected
                               ? AppColors.success
@@ -165,14 +170,14 @@ class _ProviderCardState extends State<_ProviderCard> {
                   ),
                 ),
                 if (isDefault)
-                  const Chip(
-                    label: Text("الافتراضية"),
+                  Chip(
+                    label: Text(s.defaultChip),
                     visualDensity: VisualDensity.compact,
                   ),
               ],
             ),
             const SizedBox(height: 10),
-            Text(provider.keyHintAr,
+            Text(s.keyHint(provider.id),
                 style: const TextStyle(color: AppColors.textSecondary)),
             const SizedBox(height: 14),
             TextField(
@@ -180,7 +185,7 @@ class _ProviderCardState extends State<_ProviderCard> {
               obscureText: !_showKey,
               textDirection: TextDirection.ltr,
               decoration: InputDecoration(
-                labelText: "مفتاح الـ API",
+                labelText: s.apiKey,
                 prefixIcon: const Icon(Icons.key_outlined),
                 suffixIcon: IconButton(
                   icon: Icon(_showKey
@@ -196,8 +201,8 @@ class _ProviderCardState extends State<_ProviderCard> {
               textDirection: TextDirection.ltr,
               decoration: InputDecoration(
                 labelText: provider.requiresDomain
-                    ? "النطاق المرتبط بحسابك (مطلوب)"
-                    : "نطاق مخصص (اختياري)",
+                    ? s.domainRequired
+                    : s.domainOptional,
                 hintText: "your-domain.com",
                 prefixIcon: const Icon(Icons.language_outlined),
               ),
@@ -208,14 +213,14 @@ class _ProviderCardState extends State<_ProviderCard> {
                 Expanded(
                   child: FilledButton(
                     onPressed: _busy ? null : _save,
-                    child: Text(_busy ? "بنحفظ..." : "حفظ"),
+                    child: Text(_busy ? s.saving : s.save),
                   ),
                 ),
                 if (connected) ...[
                   const SizedBox(width: 10),
                   OutlinedButton(
                     onPressed: _busy ? null : _delete,
-                    child: const Text("حذف المفتاح"),
+                    child: Text(s.deleteKey),
                   ),
                 ],
               ],
@@ -225,12 +230,12 @@ class _ProviderCardState extends State<_ProviderCard> {
                 TextButton.icon(
                   onPressed: () => openLink(context, provider.helpUrl),
                   icon: const Icon(Icons.open_in_new, size: 18),
-                  label: const Text("منين أجيب المفتاح؟"),
+                  label: Text(s.whereKey),
                 ),
                 TextButton.icon(
                   onPressed: _busy ? null : _test,
                   icon: const Icon(Icons.verified_outlined, size: 18),
-                  label: const Text("اختبار المفتاح"),
+                  label: Text(s.testKey),
                 ),
               ],
             ),
@@ -238,7 +243,7 @@ class _ProviderCardState extends State<_ProviderCard> {
               TextButton(
                 onPressed: () =>
                     widget.state.setDefaultProvider(provider.id),
-                child: const Text("خليها المنصة الافتراضية"),
+                child: Text(s.makeDefault),
               ),
           ],
         ),

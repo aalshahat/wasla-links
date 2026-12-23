@@ -24,14 +24,15 @@ class LinkStats {
   final Map<String, int> referrers;
 }
 
-/// Arabic, user-facing provider error.
+/// User-facing provider error, localized at display time via AppStrings.
 class ProviderException implements Exception {
-  const ProviderException(this.messageAr, {this.statusCode});
-  final String messageAr;
+  const ProviderException(this.errorKey, {this.providerName = "", this.statusCode});
+  final String errorKey;
+  final String providerName;
   final int? statusCode;
 
   @override
-  String toString() => messageAr;
+  String toString() => errorKey;
 }
 
 abstract class ShortenerProvider {
@@ -41,8 +42,6 @@ abstract class ShortenerProvider {
   /// Display name (Latin brand name is fine inside Arabic UI).
   String get displayName;
 
-  /// Arabic hint: where the user finds their key.
-  String get keyHintAr;
 
   /// Official page where the user gets/manages their key.
   String get helpUrl;
@@ -68,29 +67,28 @@ abstract class ShortenerProvider {
   }) async =>
       null;
 
-  /// Shared HTTP error -> Arabic message mapping.
-  static String arabicHttpError(int statusCode, String providerName) {
+  /// Shared HTTP status -> localization key mapping.
+  static String httpErrorKey(int statusCode) {
     switch (statusCode) {
       case 400:
-        return "الطلب غير صحيح. اتأكد من الرابط والاسم المخصص وحاول تاني.";
+        return "http_400";
       case 401:
       case 403:
-        return "مفتاح الـ API بتاع $providerName غير صحيح أو مش مفعّل. راجعه من صفحة المنصات.";
+        return "http_401";
       case 402:
-        return "خطتك في $providerName لا تشمل هذه الميزة أو وصلت لحد الخطة.";
+        return "http_402";
       case 404:
-        return "الرابط أو النطاق غير موجود في $providerName.";
+        return "http_404";
       case 409:
-        return "الاسم المخصص مستخدم قبل كده. اختار اسم تاني.";
+        return "alias_taken";
       case 422:
-        return "البيانات المرسلة غير مقبولة عند $providerName. راجع الرابط والاسم المخصص.";
+        return "http_422";
       case 429:
-        return "وصلت لحد طلبات $providerName. استنى شوية وحاول تاني.";
+        return "http_429";
       default:
-        return "حصل خطأ من $providerName (كود $statusCode). حاول تاني بعد شوية.";
+        return "http_other";
     }
   }
 
-  static const networkErrorAr =
-      "معرفناش نوصل للمنصة. اتأكد من اتصالك بالإنترنت وحاول تاني.";
+  static const networkErrorKey = "network";
 }

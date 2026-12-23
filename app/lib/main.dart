@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "package:flutter_localizations/flutter_localizations.dart";
 
+import "l10n/app_strings.dart";
 import "screens/home_screen.dart";
 import "screens/links_screen.dart";
 import "screens/providers_screen.dart";
@@ -15,37 +16,15 @@ void main() {
   runApp(const WaslaApp());
 }
 
-class WaslaApp extends StatelessWidget {
+class WaslaApp extends StatefulWidget {
   const WaslaApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: "وصلة",
-      debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(),
-      locale: const Locale("ar"),
-      supportedLocales: const [Locale("ar"), Locale("en")],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: const RootShell(),
-    );
-  }
+  State<WaslaApp> createState() => _WaslaAppState();
 }
 
-class RootShell extends StatefulWidget {
-  const RootShell({super.key});
-
-  @override
-  State<RootShell> createState() => _RootShellState();
-}
-
-class _RootShellState extends State<RootShell> {
+class _WaslaAppState extends State<WaslaApp> {
   final AppState _state = AppState();
-  int _index = 0;
 
   @override
   void initState() {
@@ -58,6 +37,41 @@ class _RootShellState extends State<RootShell> {
     _state.dispose();
     super.dispose();
   }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _state,
+      builder: (context, _) => MaterialApp(
+        title: AppStrings(_state.language).appName,
+        debugShowCheckedModeBanner: false,
+        theme: buildAppTheme(),
+        locale: _state.language == "en"
+            ? const Locale("en", "US")
+            : const Locale("ar", "EG"),
+        supportedLocales: const [Locale("ar", "EG"), Locale("en", "US")],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: RootShell(state: _state),
+      ),
+    );
+  }
+}
+
+class RootShell extends StatefulWidget {
+  const RootShell({super.key, required this.state});
+  final AppState state;
+
+  @override
+  State<RootShell> createState() => _RootShellState();
+}
+
+class _RootShellState extends State<RootShell> {
+  AppState get _state => widget.state;
+  int _index = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -82,6 +96,7 @@ class _RootShellState extends State<RootShell> {
           ProvidersScreen(state: _state),
           SettingsScreen(state: _state),
         ];
+        final s = AppStrings(_state.language);
         return Scaffold(
           appBar: AppBar(
             title: Row(
@@ -89,36 +104,44 @@ class _RootShellState extends State<RootShell> {
               children: [
                 const WaslaLogo(size: 34),
                 const SizedBox(width: 10),
-                const Text("وصلة",
-                    style: TextStyle(fontWeight: FontWeight.w800)),
+                Text(s.appName,
+                    style: const TextStyle(fontWeight: FontWeight.w800)),
               ],
             ),
+            actions: [
+              IconButton(
+                tooltip: s.switchLanguage,
+                icon: const Icon(Icons.language_outlined),
+                onPressed: () =>
+                    _state.setLanguage(_state.language == "ar" ? "en" : "ar"),
+              ),
+            ],
           ),
           body: IndexedStack(index: _index, children: pages),
           bottomNavigationBar: NavigationBar(
             selectedIndex: _index,
             onDestinationSelected: (i) => setState(() => _index = i),
-            destinations: const [
+            destinations: [
               NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home),
-                  label: "الرئيسية"),
+                  icon: const Icon(Icons.home_outlined),
+                  selectedIcon: const Icon(Icons.home),
+                  label: s.navHome),
               NavigationDestination(
-                  icon: Icon(Icons.link_outlined),
-                  selectedIcon: Icon(Icons.link),
-                  label: "روابطي"),
+                  icon: const Icon(Icons.link_outlined),
+                  selectedIcon: const Icon(Icons.link),
+                  label: s.navLinks),
               NavigationDestination(
-                  icon: Icon(Icons.bar_chart_outlined),
-                  selectedIcon: Icon(Icons.bar_chart),
-                  label: "الإحصائيات"),
+                  icon: const Icon(Icons.bar_chart_outlined),
+                  selectedIcon: const Icon(Icons.bar_chart),
+                  label: s.navStats),
               NavigationDestination(
-                  icon: Icon(Icons.hub_outlined),
-                  selectedIcon: Icon(Icons.hub),
-                  label: "المنصات"),
+                  icon: const Icon(Icons.hub_outlined),
+                  selectedIcon: const Icon(Icons.hub),
+                  label: s.navProviders),
               NavigationDestination(
-                  icon: Icon(Icons.settings_outlined),
-                  selectedIcon: Icon(Icons.settings),
-                  label: "الإعدادات"),
+                  icon: const Icon(Icons.settings_outlined),
+                  selectedIcon: const Icon(Icons.settings),
+                  label: s.navSettings),
             ],
           ),
         );

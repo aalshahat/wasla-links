@@ -24,9 +24,6 @@ class ShortIoProvider extends ShortenerProvider {
   @override
   String get displayName => "Short.io";
   @override
-  String get keyHintAr =>
-      "اعمل Secret API Key من إعدادات Short.io: Integrations & API، واكتب نطاقك المرتبط بالحساب.";
-  @override
   bool get requiresDomain => true;
 
   @override
@@ -40,8 +37,7 @@ class ShortIoProvider extends ShortenerProvider {
     String? domain,
   }) async {
     if (domain == null || domain.isEmpty) {
-      throw const ProviderException(
-          "Short.io محتاج نطاق مرتبط بحسابك. ضيفه من صفحة المنصات الأول.");
+      throw const ProviderException("domain_required");
     }
     final payload = <String, dynamic>{
       "domain": domain,
@@ -63,7 +59,7 @@ class ShortIoProvider extends ShortenerProvider {
           )
           .timeout(const Duration(seconds: 25));
     } catch (_) {
-      throw const ProviderException(ShortenerProvider.networkErrorAr);
+      throw const ProviderException(ShortenerProvider.networkErrorKey);
     }
     final body = jsonDecode(res.body) as Map<String, dynamic>;
     if (res.statusCode == 200 || res.statusCode == 201) {
@@ -78,11 +74,11 @@ class ShortIoProvider extends ShortenerProvider {
       }
     }
     if (res.statusCode == 409) {
-      throw const ProviderException(
-          "الاسم المخصص مستخدم قبل كده على النطاق ده. اختار اسم تاني.");
+      throw const ProviderException("alias_taken_domain");
     }
     throw ProviderException(
-      ShortenerProvider.arabicHttpError(res.statusCode, displayName),
+      ShortenerProvider.httpErrorKey(res.statusCode),
+      providerName: displayName,
       statusCode: res.statusCode,
     );
   }

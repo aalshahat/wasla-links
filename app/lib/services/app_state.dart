@@ -12,11 +12,13 @@ class AppState extends ChangeNotifier {
   static const _kKeys = "wasla.providerKeys.v1";
   static const _kDomains = "wasla.providerDomains.v1";
   static const _kDefault = "wasla.defaultProvider.v1";
+  static const _kLang = "wasla_lang";
 
   List<ShortLink> links = const [];
   Map<String, String> _keys = {};
   Map<String, String> _domains = {};
   String defaultProvider = "cuttly";
+  String language = "ar"; // "ar" | "en"
   bool ready = false;
 
   Future<void> start() async {
@@ -34,6 +36,7 @@ class AppState extends ChangeNotifier {
     _keys = _decodeMap(prefs.getString(_kKeys));
     _domains = _decodeMap(prefs.getString(_kDomains));
     defaultProvider = prefs.getString(_kDefault) ?? "cuttly";
+    language = prefs.getString(_kLang) == "en" ? "en" : "ar";
     ready = true;
     notifyListeners();
   }
@@ -55,6 +58,7 @@ class AppState extends ChangeNotifier {
     await prefs.setString(_kKeys, jsonEncode(_keys));
     await prefs.setString(_kDomains, jsonEncode(_domains));
     await prefs.setString(_kDefault, defaultProvider);
+    await prefs.setString(_kLang, language);
   }
 
   String? keyFor(String providerId) {
@@ -114,7 +118,13 @@ class AppState extends ChangeNotifier {
     await _persist();
   }
 
-  /// Wipes links, keys and settings from this device.
+  Future<void> setLanguage(String lang) async {
+    language = lang == "en" ? "en" : "ar";
+    notifyListeners();
+    await _persist();
+  }
+
+  /// Wipes links, keys and settings from this device (language is kept).
   Future<void> clearAllData() async {
     links = const [];
     _keys = {};

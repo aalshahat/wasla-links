@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:intl/intl.dart";
 import "package:qr_flutter/qr_flutter.dart";
 
+import "../l10n/app_strings.dart";
 import "../models/short_link.dart";
 import "../providers/provider_registry.dart";
 import "../theme/app_theme.dart";
@@ -22,7 +23,8 @@ class LinkCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = providerById(link.provider);
-    final date = DateFormat("d MMM yyyy", "ar").format(link.createdAt);
+    final s = AppStrings.of(context);
+    final date = DateFormat("d MMM yyyy", s.lang).format(link.createdAt);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -39,7 +41,7 @@ class LinkCard extends StatelessWidget {
                 Icon(Icons.touch_app_outlined,
                     size: 16, color: AppColors.textSecondary),
                 const SizedBox(width: 4),
-                Text("${link.clicks} نقرة",
+                Text(s.clicksCount(link.clicks),
                     style: const TextStyle(color: AppColors.textSecondary)),
                 const Spacer(),
                 Text(date,
@@ -83,30 +85,30 @@ class LinkCard extends StatelessWidget {
               children: [
                 _Action(
                   icon: Icons.copy_outlined,
-                  labelAr: "نسخ",
+                  label: s.copy,
                   onTap: () =>
-                      copyText(context, link.shortUrl, "اتنسخ الرابط القصير."),
+                      copyText(context, link.shortUrl, s.copiedShort),
                 ),
                 _Action(
                   icon: Icons.share_outlined,
-                  labelAr: "مشاركة",
-                  onTap: () => shareLink(link.shortUrl),
+                  label: s.share,
+                  onTap: () => shareLink(context, link.shortUrl),
                 ),
                 _Action(
                   icon: Icons.qr_code_2_outlined,
-                  labelAr: "QR",
+                  label: "QR",
                   onTap: () => _showQr(context),
                 ),
                 if (onRefreshStats != null)
                   _Action(
                     icon: Icons.refresh,
-                    labelAr: "النقرات",
+                    label: s.clicks,
                     onTap: onRefreshStats!,
                   ),
                 const Spacer(),
                 if (onDelete != null)
                   IconButton(
-                    tooltip: "حذف من روابطي",
+                    tooltip: s.deleteTooltip,
                     icon: const Icon(Icons.delete_outline,
                         color: AppColors.textSecondary),
                     onPressed: onDelete,
@@ -120,11 +122,12 @@ class LinkCard extends StatelessWidget {
   }
 
   void _showQr(BuildContext context) {
+    final s = AppStrings.of(context);
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: const Text("رمز QR للرابط"),
+        title: Text(s.qrTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -151,11 +154,11 @@ class LinkCard extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text("إغلاق"),
+            child: Text(s.close),
           ),
           FilledButton(
-            onPressed: () => copyText(ctx, link.shortUrl, "اتنسخ الرابط."),
-            child: const Text("نسخ الرابط"),
+            onPressed: () => copyText(ctx, link.shortUrl, s.copied),
+            child: Text(s.copyLink),
           ),
         ],
       ),
@@ -166,12 +169,12 @@ class LinkCard extends StatelessWidget {
 class _Action extends StatelessWidget {
   const _Action({
     required this.icon,
-    required this.labelAr,
+    required this.label,
     required this.onTap,
   });
 
   final IconData icon;
-  final String labelAr;
+  final String label;
   final VoidCallback onTap;
 
   @override
@@ -179,7 +182,7 @@ class _Action extends StatelessWidget {
     return TextButton.icon(
       onPressed: onTap,
       icon: Icon(icon, size: 18),
-      label: Text(labelAr),
+      label: Text(label),
       style: TextButton.styleFrom(foregroundColor: AppColors.textPrimary),
     );
   }
