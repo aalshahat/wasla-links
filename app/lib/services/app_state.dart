@@ -133,7 +133,7 @@ class AppState extends ChangeNotifier {
   /// device key when signed out.
   Future<Uint8List> _currentKeyBytes() async {
     final uid = _uid;
-    return uid != null ? KeyCrypto.uidKeyBytes(uid) : _deviceKey();
+    return uid != null ? KeyCrypto.uidKeyBytes(uid) : await _deviceKey();
   }
 
   Future<void> start() async {
