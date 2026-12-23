@@ -38,7 +38,10 @@
 
   /* ---------- hero ---------- */
   .hero{padding:26px 0 30px;border-bottom:1px solid var(--line)}
-  .hero .brand{display:flex;align-items:center;gap:10px;font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.14em;color:var(--muted);direction:ltr;justify-content:flex-end}
+  .hero .brand{display:flex;align-items:center;gap:10px;justify-content:space-between}
+  .brand .brand-mark{display:flex;align-items:center;gap:10px;font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.14em;color:var(--muted);direction:ltr}
+  .lang-btn{background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:999px;padding:7px 16px;font-weight:700;font-size:14px;transition:border-color .15s}
+  .lang-btn:hover{border-color:var(--accent)}
   .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
   h1{font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(38px,8vw,64px);line-height:1.15;margin:18px 0 10px}
   h1 .red{color:var(--accent)}
@@ -99,6 +102,7 @@
   .switch .track::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
   .switch input:checked + .track{background:var(--accent)}
   .switch input:checked + .track::after{transform:translateX(-22px)}
+  [dir="ltr"] .switch input:checked + .track::after{transform:translateX(22px)}
   .switch input:focus-visible + .track{outline:2px solid var(--accent);outline-offset:2px}
 
   /* key status */
@@ -203,21 +207,23 @@
     .field .btn{width:100%}
     .icon-btn{width:100%}
   }
+  [lang="en"] body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  [lang="en"] h1,[lang="en"] .card h2,[lang="en"] .prov-btn{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <header class="hero">
-    <div class="brand"><span>WASLA LINKS</span><span class="dot"></span></div>
-    <h1>رابط طويل؟<br>قصّره<span class="red">.</span></h1>
-    <p>واجهة عربية بسيطة لأشهر منصات تقصير الروابط: Cuttly وBitly وTinyURL وShort.io. قصّر روابطك، اختار اسم مخصص، وتابع عدد النقرات — بمفتاح الـ API بتاع حسابك انت في كل منصة.</p>
+    <div class="brand"><span class="brand-mark"><span>WASLA LINKS</span><span class="dot"></span></span><button class="lang-btn" id="lang-toggle" type="button">🌐 English</button></div>
+    <h1 data-i18n-html="hero_h1">رابط طويل؟<br>قصّره<span class="red">.</span></h1>
+    <p data-i18n="hero_p">واجهة عربية بسيطة لأشهر منصات تقصير الروابط: Cuttly وBitly وTinyURL وShort.io. قصّر روابطك، اختار اسم مخصص، وتابع عدد النقرات — بمفتاح الـ API بتاع حسابك انت في كل منصة.</p>
     <div class="chips">
-      <span class="chip"><b>4 منصات</b> في مكان واحد</span>
-      <span class="chip"><b>اسم مخصص</b> للرابط</span>
-      <span class="chip"><b>إحصائيات</b> نقرات</span>
-      <span class="chip"><b>سجل</b> روابطك</span>
-      <span class="chip">مفتاحك يفضل <b>عندك</b></span>
+      <span class="chip" data-i18n-html="chip1"><b>4 منصات</b> في مكان واحد</span>
+      <span class="chip" data-i18n-html="chip2"><b>اسم مخصص</b> للرابط</span>
+      <span class="chip" data-i18n-html="chip3"><b>إحصائيات</b> نقرات</span>
+      <span class="chip" data-i18n-html="chip4"><b>سجل</b> روابطك</span>
+      <span class="chip" data-i18n-html="chip5">مفتاحك يفضل <b>عندك</b></span>
     </div>
   </header>
 
@@ -225,18 +231,18 @@
   <section class="card" id="shorten-card">
     <h2>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-      تقصير رابط
+      <span data-i18n="shorten_title">تقصير رابط</span>
     </h2>
-    <p class="sub">اختار المنصة، الصق الرابط الطويل، واضغط «قصّر الرابط». لو مفيش مفتاح محفوظ للمنصة دي، هنطلب منك تدخله الأول تحت.</p>
+    <p class="sub" data-i18n="shorten_sub">اختار المنصة، الصق الرابط الطويل، واضغط «قصّر الرابط». لو مفيش مفتاح محفوظ للمنصة دي، هنطلب منك تدخله الأول تحت.</p>
 
     <form id="shorten-form" novalidate>
-      <label class="f">المنصة</label>
-      <div class="providers" id="providers" role="radiogroup" aria-label="منصة التقصير"></div>
+      <label class="f" data-i18n="provider_label">المنصة</label>
+      <div class="providers" id="providers" role="radiogroup" aria-label="منصة التقصير" data-i18n-aria="provider_aria"></div>
 
-      <label class="f" for="long-url">الرابط الأصلي</label>
+      <label class="f" for="long-url" data-i18n="long_url">الرابط الأصلي</label>
       <input type="url" id="long-url" class="ltr" placeholder="https://example.com/very/long/link" autocomplete="off" inputmode="url" dir="ltr">
 
-      <label class="f" for="alias">اسم مخصص <span class="opt">(اختياري)</span></label>
+      <label class="f" for="alias"><span data-i18n="custom_alias">اسم مخصص</span> <span class="opt" data-i18n="optional">(اختياري)</span></label>
       <div class="prefix-field">
         <span class="pfx" id="alias-prefix">cutt.ly/</span>
         <input type="text" id="alias" class="ltr" placeholder="my-link" autocomplete="off" dir="ltr">
@@ -245,10 +251,10 @@
 
       <div class="toggle-row" id="branded-row">
         <div>
-          <div class="t-title">استخدم الدومين الخاص بيا</div>
-          <div class="t-sub">للخطط المدفوعة اللي عندها دومين مفعّل في حساب Cuttly</div>
+          <div class="t-title" data-i18n="branded_title">استخدم الدومين الخاص بيا</div>
+          <div class="t-sub" data-i18n="branded_sub">للخطط المدفوعة اللي عندها دومين مفعّل في حساب Cuttly</div>
         </div>
-        <label class="switch" aria-label="استخدم الدومين الخاص">
+        <label class="switch" aria-label="استخدم الدومين الخاص" data-i18n-aria="branded_aria">
           <input type="checkbox" id="user-domain">
           <span class="track"></span>
         </label>
@@ -256,25 +262,25 @@
 
       <button type="submit" class="btn primary big" id="shorten-btn">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg>
-        <span>قصّر الرابط</span>
+        <span data-i18n="shorten_btn">قصّر الرابط</span>
       </button>
     </form>
 
     <div class="alert err" id="shorten-error" role="alert"></div>
 
     <div class="result" id="result">
-      <div class="r-label">تم التقصير بنجاح</div>
+      <div class="r-label" data-i18n="result_label">تم التقصير بنجاح</div>
       <div class="r-link"><a id="result-link" href="#" target="_blank" rel="noopener"></a></div>
       <div class="r-title" id="result-title"></div>
       <div class="r-orig" id="result-orig"></div>
       <div class="row-btns">
         <button class="btn small primary" id="result-copy" type="button">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          نسخ الرابط
+          <span data-i18n="copy_link">نسخ الرابط</span>
         </button>
-        <a class="btn small" id="result-open" href="#" target="_blank" rel="noopener">فتح الرابط</a>
-        <button class="btn small" id="result-stats" type="button">الإحصائيات</button>
-        <button class="btn small ghost" id="result-another" type="button">قصّر رابط تاني</button>
+        <a class="btn small" id="result-open" href="#" target="_blank" rel="noopener" data-i18n="open_link">فتح الرابط</a>
+        <button class="btn small" id="result-stats" type="button" data-i18n="stats">الإحصائيات</button>
+        <button class="btn small ghost" id="result-another" type="button" data-i18n="another">قصّر رابط تاني</button>
       </div>
     </div>
   </section>
@@ -283,32 +289,32 @@
   <section class="card" id="key-card">
     <h2>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-      مفتاح الـ API — <span id="key-provider-name">Cuttly</span>
-      <span class="key-status" id="key-status" style="margin-inline-start:auto"><span class="sd"></span><span id="key-status-text">مش محفوظ</span></span>
+      <span>API Key — <span id="key-provider-name">Cuttly</span></span>
+      <span class="key-status" id="key-status" style="margin-inline-start:auto"><span class="sd"></span><span id="key-status-text" data-i18n="key_not_saved">مش محفوظ</span></span>
     </h2>
     <p class="sub" id="key-sub"></p>
 
     <label class="f" for="api-key">API Key</label>
     <div class="field">
-      <input type="password" id="api-key" class="ltr" placeholder="الصق مفتاح الـ API هنا" autocomplete="off" dir="ltr">
-      <button class="btn icon-btn" id="key-toggle" type="button" aria-label="إظهار أو إخفاء المفتاح">
+      <input type="password" id="api-key" class="ltr" placeholder="الصق مفتاح الـ API هنا" data-i18n-placeholder="api_key_placeholder" autocomplete="off" dir="ltr">
+      <button class="btn icon-btn" id="key-toggle" type="button" aria-label="إظهار أو إخفاء المفتاح" data-i18n-aria="key_toggle_aria">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
     </div>
     <div id="domain-wrap" style="display:none">
-      <label class="f" for="provider-domain">الدومين <span class="opt" id="domain-opt"></span></label>
+      <label class="f" for="provider-domain"><span data-i18n="domain_label">الدومين</span> <span class="opt" id="domain-opt"></span></label>
       <input type="text" id="provider-domain" class="ltr" placeholder="example.com" autocomplete="off" dir="ltr">
       <p class="hint" id="domain-hint"></p>
     </div>
     <div class="row-btns">
-      <button class="btn primary" id="key-save" type="button">حفظ المفتاح</button>
-      <button class="btn danger" id="key-delete" type="button" style="display:none">حذف المفتاح المحفوظ</button>
+      <button class="btn primary" id="key-save" type="button" data-i18n="save_key">حفظ المفتاح</button>
+      <button class="btn danger" id="key-delete" type="button" style="display:none" data-i18n="delete_key">حذف المفتاح المحفوظ</button>
     </div>
     <div class="alert" id="key-alert" role="alert"></div>
 
     <div class="privacy">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
-      <div><b>مفتاحك مبيخرجش من جهازك.</b> بيتحفظ في متصفحك بس (localStorage) وبيتبعت وقت التقصير أو جلب الإحصائيات عبر وسيط صغير تابع للموقع ده للمنصة اللي اخترتها ومبيتخزنش في أي مكان، ومفيش مفتاح جاهز محطوط في الصفحة. تقدر تحذفه في أي وقت من الزر اللي فوق.</div>
+      <div data-i18n-html="privacy_html"><b>مفتاحك مبيخرجش من جهازك.</b> بيتحفظ في متصفحك بس (localStorage) وبيتبعت وقت التقصير أو جلب الإحصائيات عبر وسيط صغير تابع للموقع ده للمنصة اللي اخترتها ومبيتخزنش في أي مكان، ومفيش مفتاح جاهز محطوط في الصفحة. تقدر تحذفه في أي وقت من الزر اللي فوق.</div>
     </div>
   </section>
 
@@ -317,13 +323,13 @@
     <section class="card" id="stats-card">
       <h2>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
-        إحصائيات النقرات
+        <span data-i18n="stats_title">إحصائيات النقرات</span>
       </h2>
-      <p class="sub">الصق رابط قصير من روابطك وشوف اتضغط كام مرة. الإحصائيات متاحة لـ Cuttly وBitly.</p>
+      <p class="sub" data-i18n="stats_sub">الصق رابط قصير من روابطك وشوف اتضغط كام مرة. الإحصائيات متاحة لـ Cuttly وBitly.</p>
       <form id="stats-form" novalidate>
-        <label class="f" for="stats-url">الرابط القصير</label>
+        <label class="f" for="stats-url" data-i18n="short_url_label">الرابط القصير</label>
         <input type="url" id="stats-url" class="ltr" placeholder="https://cutt.ly/my-link" autocomplete="off" inputmode="url" dir="ltr">
-        <button type="submit" class="btn big" id="stats-btn" style="margin-top:16px"><span>هات الإحصائيات</span></button>
+        <button type="submit" class="btn big" id="stats-btn" style="margin-top:16px"><span data-i18n="get_stats">هات الإحصائيات</span></button>
       </form>
       <div class="alert err" id="stats-error" role="alert"></div>
       <div class="stat-grid" id="stat-grid"></div>
@@ -334,9 +340,9 @@
     <section class="card" id="help-card">
       <h2>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
-        تجيب مفتاحك منين؟
+        <span data-i18n="help_title">تجيب مفتاحك منين؟</span>
       </h2>
-      <p class="sub">دقيقة واحدة وتبقى جاهز.</p>
+      <p class="sub" data-i18n="help_sub">دقيقة واحدة وتبقى جاهز.</p>
       <ol class="steps" id="help-steps"></ol>
       <p class="hint" style="margin-top:14px" id="help-note"></p>
     </section>
@@ -347,90 +353,327 @@
     <div class="hist-head">
       <h2>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
-        روابطي اللي قصّرتها هنا
+        <span data-i18n="history_title">روابطي اللي قصّرتها هنا</span>
       </h2>
-      <button class="btn small danger" id="history-clear" type="button" style="display:none">مسح السجل كله</button>
+      <button class="btn small danger" id="history-clear" type="button" style="display:none" data-i18n="clear_history">مسح السجل كله</button>
     </div>
-    <p class="sub">السجل ده محفوظ في متصفحك بس، وبيفضل موجود لما ترجع للصفحة من نفس الجهاز.</p>
+    <p class="sub" data-i18n="history_sub">السجل ده محفوظ في متصفحك بس، وبيفضل موجود لما ترجع للصفحة من نفس الجهاز.</p>
     <div class="search-wrap" id="search-wrap" style="display:none">
-      <input type="text" id="history-search" placeholder="دوّر في روابطك…" autocomplete="off">
+      <input type="text" id="history-search" placeholder="دوّر في روابطك…" data-i18n-placeholder="search_placeholder" autocomplete="off">
     </div>
     <div class="hist-list" id="history-list"></div>
   </section>
 
   <footer>
-    <span>وصلة — واجهة مستقلة لمنصات Cuttly وBitly وTinyURL وShort.io، وكل مستخدم بمفتاح حسابه.</span>
+    <span data-i18n="footer_text">وصلة — واجهة مستقلة لمنصات Cuttly وBitly وTinyURL وShort.io، وكل مستخدم بمفتاح حسابه.</span>
     <span><a href="https://cutt.ly/api-documentation/regular-api" target="_blank" rel="noopener">Cuttly</a> · <a href="https://dev.bitly.com/" target="_blank" rel="noopener">Bitly</a> · <a href="https://api.tinyurl.com/" target="_blank" rel="noopener">TinyURL</a> · <a href="https://docs.short.io/api-reference" target="_blank" rel="noopener">Short.io</a></span>
   </footer>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
+<button id="installBtn" hidden style="position:fixed;bottom:18px;inset-inline-end:18px;z-index:50;background:#ff3b30;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-family:inherit;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)" data-i18n="install_app">ثبّت التطبيق</button>
 
 <script>
 (function(){
   "use strict";
 
+  /* ---------- i18n ---------- */
+  var STRINGS = {
+    ar: {
+      title: "وصلة — قصّر روابطك",
+      lang_toggle: "🌐 English",
+      hero_h1: "رابط طويل؟<br>قصّره<span class=\"red\">.</span>",
+      hero_p: "واجهة عربية بسيطة لأشهر منصات تقصير الروابط: Cuttly وBitly وTinyURL وShort.io. قصّر روابطك، اختار اسم مخصص، وتابع عدد النقرات — بمفتاح الـ API بتاع حسابك انت في كل منصة.",
+      chip1: "<b>4 منصات</b> في مكان واحد",
+      chip2: "<b>اسم مخصص</b> للرابط",
+      chip3: "<b>إحصائيات</b> نقرات",
+      chip4: "<b>سجل</b> روابطك",
+      chip5: "مفتاحك يفضل <b>عندك</b>",
+      shorten_title: "تقصير رابط",
+      shorten_sub: "اختار المنصة، الصق الرابط الطويل، واضغط «قصّر الرابط». لو مفيش مفتاح محفوظ للمنصة دي، هنطلب منك تدخله الأول تحت.",
+      provider_label: "المنصة",
+      provider_aria: "منصة التقصير",
+      long_url: "الرابط الأصلي",
+      custom_alias: "اسم مخصص",
+      optional: "(اختياري)",
+      required: "(مطلوب)",
+      branded_title: "استخدم الدومين الخاص بيا",
+      branded_sub: "للخطط المدفوعة اللي عندها دومين مفعّل في حساب Cuttly",
+      branded_aria: "استخدم الدومين الخاص",
+      shorten_btn: "قصّر الرابط",
+      shortening: "بنقصّر…",
+      result_label: "تم التقصير بنجاح",
+      copy_link: "نسخ الرابط",
+      open_link: "فتح الرابط",
+      stats: "الإحصائيات",
+      another: "قصّر رابط تاني",
+      key_not_saved: "مش محفوظ",
+      api_key_placeholder: "الصق مفتاح الـ API هنا",
+      key_toggle_aria: "إظهار أو إخفاء المفتاح",
+      domain_label: "الدومين",
+      save_key: "حفظ المفتاح",
+      delete_key: "حذف المفتاح المحفوظ",
+      privacy_html: "<b>مفتاحك مبيخرجش من جهازك.</b> بيتحفظ في متصفحك بس (localStorage) وبيتبعت وقت التقصير أو جلب الإحصائيات عبر وسيط صغير تابع للموقع ده للمنصة اللي اخترتها ومبيتخزنش في أي مكان، ومفيش مفتاح جاهز محطوط في الصفحة. تقدر تحذفه في أي وقت من الزر اللي فوق.",
+      stats_title: "إحصائيات النقرات",
+      stats_sub: "الصق رابط قصير من روابطك وشوف اتضغط كام مرة. الإحصائيات متاحة لـ Cuttly وBitly.",
+      short_url_label: "الرابط القصير",
+      get_stats: "هات الإحصائيات",
+      fetching_stats: "بنجيب الإحصائيات…",
+      help_title: "تجيب مفتاحك منين؟",
+      help_sub: "دقيقة واحدة وتبقى جاهز.",
+      history_title: "روابطي اللي قصّرتها هنا",
+      clear_history: "مسح السجل كله",
+      history_sub: "السجل ده محفوظ في متصفحك بس، وبيفضل موجود لما ترجع للصفحة من نفس الجهاز.",
+      search_placeholder: "دوّر في روابطك…",
+      footer_text: "وصلة — واجهة مستقلة لمنصات Cuttly وBitly وTinyURL وShort.io، وكل مستخدم بمفتاح حسابه.",
+      install_app: "ثبّت التطبيق",
+      copied: "اتنسخ",
+      copy_failed: "النسخ منفعش، انسخه يدوي",
+      copied_short: "اتنسخ الرابط القصير",
+      network: "معرفناش نوصل للمنصة. اتأكد من اتصالك بالإنترنت وحاول تاني — ولو المشكلة فضلت موجودة، جرّب من متصفح تاني.",
+      err_invalid_key: "مفتاح {name} مش صحيح أو ملوش صلاحية. اتأكد إنك نسخته كامل من حسابك.",
+      err_rate: "وصلت لحد طلبات {name} في خطتك. استنى شوية وحاول تاني، أو راجع خطتك.",
+      err_alias_taken: "الاسم المخصص ده مستخدم قبل كده أو مش متاح في خطتك. جرّب اسم تاني أو سيبه فاضي.",
+      err_domain_bad: "الدومين اللي دخلته مش مفعّل في حسابك على {name}. اتأكد منه أو سيبه فاضي لو اختياري.",
+      err_rejected: "{name} رفض الطلب. اتأكد من الرابط والاسم المخصص والدومين وحاول تاني.",
+      err_unexpected: "{name} رد بخطأ غير متوقع (HTTP {status}). حاول تاني بعد شوية.",
+      key_saved_status: "مفتاح {name} محفوظ",
+      each_provider_note: " كل منصة ليها مفتاحها لوحده، وبيتحفظوا كلهم في متصفحك.",
+      paste_key_first: "الصق مفتاح {name} الأول وبعدين اضغط حفظ.",
+      key_saved_domain_needed: "اتحفظ المفتاح، بس {name} محتاج الدومين المفعّل في حسابك كمان. اكتبه واضغط حفظ تاني.",
+      key_saved: "اتحفظ مفتاح {name} في متصفحك. يلا قصّر أول رابط.",
+      key_saved_toast: "اتحفظ المفتاح",
+      key_deleted: "اتحذف مفتاح {name} المحفوظ من المتصفح.",
+      key_deleted_toast: "اتحذف المفتاح",
+      need_key: "محتاج مفتاح {name} الأول. الصقه في قسم «مفتاح الـ API» تحت واحفظه، وبعدين ارجع قصّر.",
+      need_domain: "{name} محتاج الدومين المفعّل في حسابك. اكتبه في قسم «مفتاح الـ API» تحت واحفظه الأول.",
+      cuttly_1: "الرابط ده أصلًا من دومين تقصير، يعني هو قصير جاهز ومش محتاج تقصير تاني.",
+      cuttly_2: "اللي دخلته ده مش رابط صالح. اتأكد من الرابط وحاول تاني.",
+      cuttly_3: "الاسم المخصص ده مستخدم قبل كده. جرّب اسم تاني.",
+      cuttly_4: "مفتاح Cuttly مش صحيح. اتأكد إنك نسخته كامل من صفحة Edit Account في حسابك.",
+      cuttly_5: "الرابط معداش التحقق — ممكن يكون فيه حروف غير صالحة. راجعه وحاول تاني.",
+      cuttly_6: "الدومين ده محظور عند Cuttly ومش هيتقصّر.",
+      cuttly_8: "وصلت لحد الروابط الشهري في خطتك. راجع خطتك في حساب Cuttly أو استنى الشهر الجاي.",
+      cuttly_rate: "وصلت لحد طلبات الـ API في خطتك (المجانية 3 طلبات في الدقيقة). استنى دقيقة وحاول تاني.",
+      cuttly_no_domain: "معندكش دومين خاص مفعّل في حسابك، أو الدومين مش مملوك ليك. اقفل خيار «الدومين الخاص» أو فعّل دومين من حساب Cuttly الأول (بيحتاج خطة مدفوعة).",
+      cuttly_expired: "اشتراكك انتهى أو وصلت لحد التقصير في خطتك. راجع خطتك في حساب Cuttly.",
+      unexpected_status: "Cuttly رد بحالة غير متوقعة ({status}). حاول تاني.",
+      invalid_url: "دخل رابط صالح الأول، زي https://example.com/page",
+      alias_invalid: "الاسم المخصص فيه حروف مش مسموحة في {name}. ",
+      shortened_toast: "اتقصّر الرابط",
+      stats_tinyurl: "إحصائيات النقرات في TinyURL مدفوعة ومش متاحة هنا. تقدر تتابعها من حسابك على TinyURL لو خطتك بتدعمها.",
+      stats_shortio: "إحصائيات Short.io مش متاحة في نسخة الويب دلوقتي. تقدر تشوفها من لوحة تحكم حسابك على Short.io.",
+      paste_short_first: "الصق الرابط القصير الأول، زي https://cutt.ly/my-link",
+      bitly_stats_for: "إحصائيات Bitly للرابط: {url}",
+      cuttly_stats_fail: "معرفناش نجيب إحصائيات الرابط ده. اتأكد إنه رابط قصير من حسابك انت على Cuttly، لأن الإحصائيات بتظهر لصاحب الرابط بس.",
+      total_clicks: "إجمالي النقرات",
+      facebook: "فيسبوك",
+      twitter: "تويتر / X",
+      linkedin: "لينكدإن",
+      other_sources: "مصادر تانية",
+      bots: "بوتات",
+      shortened_on: "اتقصّر بتاريخ: {date}",
+      history_empty: "لسه مقصّرتش أي رابط من هنا. أول رابط هتقصّره هيظهر في السجل ده.",
+      history_no_match: "مفيش روابط مطابقة لبحثك.",
+      copy: "نسخ",
+      open: "فتح",
+      delete_history: "حذف من السجل",
+      deleted_history_toast: "اتحذف من السجل",
+      clear_confirm: "متأكد؟ اضغط تاني للمسح",
+      history_cleared_toast: "اتمسح السجل",
+      prov_cuttly_tag: "إحصائيات مفصلة",
+      prov_cuttly_alias_hint: "حروف وأرقام و - _ ! بس، وميخلصش بـ -stats. سيبه فاضي و Cuttly هيختار اسم تلقائي.",
+      prov_cuttly_key_sub: "هتلاقي مفتاحك في حساب Cuttly من صفحة Edit Account — الخطوات تحت في قسم المساعدة.",
+      prov_cuttly_help1: "اعمل حساب أو سجل دخولك على cutt.ly — الـ API متاح للحسابات المسجلة.",
+      prov_cuttly_help2: "افتح صفحة Edit Account من إعدادات حسابك.",
+      prov_cuttly_help3: "هتلاقي هناك API Key الخاص بيك، انسخه زي ما هو.",
+      prov_cuttly_help4: "ارجع هنا والصقه في خانة المفتاح واضغط حفظ، وبعدها قصّر براحتك.",
+      prov_cuttly_note: "ملحوظة: خطة Cuttly المجانية ليها حد لطلبات الـ API (3 طلبات في الدقيقة)، فلو ظهرت رسالة حد الطلبات استنى دقيقة وكمل.",
+      prov_bitly_tag: "الأشهر عالميًا",
+      prov_bitly_alias_hint: "الاسم المخصص (keyword) بيحتاج خطة مدفوعة في Bitly غالبًا. سيبه فاضي و Bitly هيختار اسم تلقائي.",
+      prov_bitly_domain_hint: "اختياري: دومينك الخاص المفعّل في Bitly بدل bit.ly. سيبه فاضي للافتراضي.",
+      prov_bitly_key_sub: "هتلاقي التوكن في حساب Bitly من Settings ثم API — الخطوات تحت في قسم المساعدة.",
+      prov_bitly_help1: "سجل دخولك على bitly.com وافتح Settings من صورتك فوق.",
+      prov_bitly_help2: "ادخل قسم API واكتب كلمة سر حسابك لو اتطلبت.",
+      prov_bitly_help3: "انسخ الـ Access Token اللي هيظهرلك.",
+      prov_bitly_help4: "ارجع هنا والصقه في خانة المفتاح واضغط حفظ، وبعدها قصّر براحتك.",
+      prov_bitly_note: "ملحوظة: الاسم المخصص والدومين الخاص في Bitly بيحتاجوا خطط مدفوعة، والتقصير العادي شغال بالمجان ضمن حد الخطة.",
+      prov_tinyurl_tag: "بسيط وسريع",
+      prov_tinyurl_alias_hint: "حروف وأرقام و - _ بس. سيبه فاضي و TinyURL هيختار اسم تلقائي.",
+      prov_tinyurl_domain_hint: "اختياري: سيبه فاضي وهيستخدم tinyurl.com، أو اكتب دومين تابع لحسابك.",
+      prov_tinyurl_key_sub: "هتلاقي التوكن في حسابك على api.tinyurl.com بعد ما تعمل حساب — الخطوات تحت في قسم المساعدة.",
+      prov_tinyurl_help1: "اعمل حساب على tinyurl.com وبعدين ادخل api.tinyurl.com.",
+      prov_tinyurl_help2: "من لوحة التحكم اعمل API Token جديد.",
+      prov_tinyurl_help3: "انسخ التوكن زي ما هو.",
+      prov_tinyurl_help4: "ارجع هنا والصقه في خانة المفتاح واضغط حفظ، وبعدها قصّر براحتك.",
+      prov_tinyurl_note: "ملحوظة: إحصائيات النقرات في TinyURL مدفوعة، فمش هتظهر هنا. التقصير نفسه شغال عادي.",
+      prov_shortio_tag: "دومينك الخاص",
+      prov_shortio_prefix: "دومينك/",
+      prov_shortio_alias_hint: "الاسم اللي هيظهر بعد دومينك. سيبه فاضي و Short.io هيختار اسم تلقائي.",
+      prov_shortio_domain_hint: "مطلوب: الدومين المفعّل في حسابك على Short.io، زي links.example.com",
+      prov_shortio_key_sub: "هتلاقي المفتاح في حساب Short.io من Integrations ثم API، ولازم كمان تدخل دومينك المفعّل هناك.",
+      prov_shortio_help1: "سجل دخولك على app.short.io وفعّل دومينك الأول من Domains.",
+      prov_shortio_help2: "افتح Integrations وبعدين API واعمل Secret Key جديد.",
+      prov_shortio_help3: "انسخ المفتاح، واكتب دومينك المفعّل في خانة الدومين هنا.",
+      prov_shortio_help4: "اضغط حفظ، وبعدها قصّر براحتك على دومينك.",
+      prov_shortio_note: "ملحوظة: Short.io بيشتغل على دومينك الخاص، فمن غير دومين مفعّل في حسابك التقصير مش هيكمل."
+    },
+    en: {
+      title: "Wasla — Shorten your links",
+      lang_toggle: "🌐 العربية",
+      hero_h1: "Long link?<br>Shorten it<span class=\"red\">.</span>",
+      hero_p: "A simple interface for the most popular link shorteners: Cuttly, Bitly, TinyURL and Short.io. Shorten links, pick a custom name, and track clicks — using your own API key for each provider.",
+      chip1: "<b>4 providers</b> in one place",
+      chip2: "<b>Custom name</b> for your link",
+      chip3: "<b>Click</b> statistics",
+      chip4: "<b>History</b> of your links",
+      chip5: "Your key stays <b>yours</b>",
+      shorten_title: "Shorten a link",
+      shorten_sub: "Pick a provider, paste the long URL, and hit “Shorten link”. If no key is saved for that provider, we'll ask you to add it below first.",
+      provider_label: "Provider",
+      provider_aria: "Shortening provider",
+      long_url: "Original URL",
+      custom_alias: "Custom name",
+      optional: "(optional)",
+      required: "(required)",
+      branded_title: "Use my branded domain",
+      branded_sub: "For paid plans with an activated domain in your Cuttly account",
+      branded_aria: "Use branded domain",
+      shorten_btn: "Shorten link",
+      shortening: "Shortening…",
+      result_label: "Shortened successfully",
+      copy_link: "Copy link",
+      open_link: "Open link",
+      stats: "Statistics",
+      another: "Shorten another",
+      key_not_saved: "Not saved",
+      api_key_placeholder: "Paste your API key here",
+      key_toggle_aria: "Show or hide key",
+      domain_label: "Domain",
+      save_key: "Save key",
+      delete_key: "Delete saved key",
+      privacy_html: "<b>Your key never leaves your device.</b> It's stored only in your browser (localStorage) and sent when shortening or fetching stats through a small proxy belonging to this site to the provider you chose. It's never stored anywhere else, and there's no built-in key in this page. You can delete it anytime with the button above.",
+      stats_title: "Click statistics",
+      stats_sub: "Paste one of your short links to see how many times it was clicked. Statistics are available for Cuttly and Bitly.",
+      short_url_label: "Short URL",
+      get_stats: "Get statistics",
+      fetching_stats: "Fetching statistics…",
+      help_title: "Where do I get my key?",
+      help_sub: "One minute and you're ready.",
+      history_title: "Links I shortened here",
+      clear_history: "Clear all history",
+      history_sub: "This history is stored only in your browser and will still be here when you return from the same device.",
+      search_placeholder: "Search your links…",
+      footer_text: "Wasla — an independent interface for Cuttly, Bitly, TinyURL and Short.io. Every user uses their own account key.",
+      install_app: "Install app",
+      copied: "Copied",
+      copy_failed: "Copy failed — copy it manually",
+      copied_short: "Short link copied",
+      network: "We couldn't reach the provider. Check your internet connection and try again — if it persists, try another browser.",
+      err_invalid_key: "Your {name} key is invalid or lacks permission. Make sure you copied it in full from your account.",
+      err_rate: "You've hit the {name} request limit for your plan. Wait a bit and try again, or check your plan.",
+      err_alias_taken: "That custom name is already taken or not available on your plan. Try another name or leave it empty.",
+      err_domain_bad: "The domain you entered isn't activated in your {name} account. Check it, or leave it empty if it's optional.",
+      err_rejected: "{name} rejected the request. Check the URL, custom name and domain, then try again.",
+      err_unexpected: "{name} returned an unexpected error (HTTP {status}). Try again in a bit.",
+      key_saved_status: "{name} key saved",
+      each_provider_note: " Each provider has its own key, and they're all stored in your browser.",
+      paste_key_first: "Paste your {name} key first, then hit save.",
+      key_saved_domain_needed: "Key saved, but {name} also needs the domain activated in your account. Enter it and save again.",
+      key_saved: "Your {name} key was saved in your browser. Go shorten your first link.",
+      key_saved_toast: "Key saved",
+      key_deleted: "Your saved {name} key was deleted from this browser.",
+      key_deleted_toast: "Key deleted",
+      need_key: "You need your {name} key first. Paste it in the “API Key” section below and save it, then come back and shorten.",
+      need_domain: "{name} needs the domain activated in your account. Enter it in the “API Key” section below and save it first.",
+      cuttly_1: "That link is already from a shortening domain — it's already short and doesn't need shortening again.",
+      cuttly_2: "What you entered isn't a valid URL. Check the link and try again.",
+      cuttly_3: "That custom name is already taken. Try another one.",
+      cuttly_4: "Your Cuttly key is invalid. Make sure you copied it in full from the Edit Account page in your account.",
+      cuttly_5: "The link didn't pass validation — it may contain invalid characters. Review it and try again.",
+      cuttly_6: "That domain is blocked by Cuttly and can't be shortened.",
+      cuttly_8: "You've reached your plan's monthly link limit. Check your plan in your Cuttly account or wait for next month.",
+      cuttly_rate: "You've hit your plan's API request limit (free plan: 3 requests per minute). Wait a minute and try again.",
+      cuttly_no_domain: "You don't have an activated branded domain in your account, or the domain isn't yours. Turn off “branded domain” or activate a domain in your Cuttly account first (requires a paid plan).",
+      cuttly_expired: "Your subscription expired or you've hit your plan's shortening limit. Check your plan in your Cuttly account.",
+      unexpected_status: "Cuttly returned an unexpected status ({status}). Try again.",
+      invalid_url: "Enter a valid URL first, e.g. https://example.com/page",
+      alias_invalid: "The custom name contains characters not allowed on {name}. ",
+      shortened_toast: "Link shortened",
+      stats_tinyurl: "Click statistics on TinyURL are paid and aren't available here. You can track them in your TinyURL account if your plan supports it.",
+      stats_shortio: "Short.io statistics aren't available in the web version yet. You can view them in your Short.io dashboard.",
+      paste_short_first: "Paste the short link first, e.g. https://cutt.ly/my-link",
+      bitly_stats_for: "Bitly statistics for: {url}",
+      cuttly_stats_fail: "We couldn't fetch statistics for that link. Make sure it's a short link from your own Cuttly account — statistics are only shown to the link owner.",
+      total_clicks: "Total clicks",
+      facebook: "Facebook",
+      twitter: "Twitter / X",
+      linkedin: "LinkedIn",
+      other_sources: "Other sources",
+      bots: "Bots",
+      shortened_on: "Shortened on: {date}",
+      history_empty: "You haven't shortened any links here yet. Your first shortened link will appear in this history.",
+      history_no_match: "No links match your search.",
+      copy: "Copy",
+      open: "Open",
+      delete_history: "Delete from history",
+      deleted_history_toast: "Deleted from history",
+      clear_confirm: "Sure? Click again to clear",
+      history_cleared_toast: "History cleared",
+      prov_cuttly_tag: "Detailed statistics",
+      prov_cuttly_alias_hint: "Letters, numbers and - _ ! only, and it must not end with -stats. Leave empty and Cuttly will pick a name automatically.",
+      prov_cuttly_key_sub: "You'll find your key in your Cuttly account on the Edit Account page — steps are in the help section below.",
+      prov_cuttly_help1: "Create an account or sign in at cutt.ly — the API is available for registered accounts.",
+      prov_cuttly_help2: "Open the Edit Account page from your account settings.",
+      prov_cuttly_help3: "You'll find your API Key there — copy it exactly as shown.",
+      prov_cuttly_help4: "Come back here, paste it in the key field, hit save, and start shortening.",
+      prov_cuttly_note: "Note: Cuttly's free plan has an API request limit (3 requests per minute), so if you see a rate-limit message, wait a minute and continue.",
+      prov_bitly_tag: "The global favorite",
+      prov_bitly_alias_hint: "A custom name (keyword) usually requires a paid Bitly plan. Leave empty and Bitly will pick a name automatically.",
+      prov_bitly_domain_hint: "Optional: your branded domain activated in Bitly instead of bit.ly. Leave empty for the default.",
+      prov_bitly_key_sub: "You'll find the token in your Bitly account under Settings, then API — steps are in the help section below.",
+      prov_bitly_help1: "Sign in at bitly.com and open Settings from your avatar at the top.",
+      prov_bitly_help2: "Go to the API section and enter your account password if asked.",
+      prov_bitly_help3: "Copy the Access Token shown to you.",
+      prov_bitly_help4: "Come back here, paste it in the key field, hit save, and start shortening.",
+      prov_bitly_note: "Note: custom names and branded domains on Bitly require paid plans; regular shortening works for free within your plan limit.",
+      prov_tinyurl_tag: "Simple and fast",
+      prov_tinyurl_alias_hint: "Letters, numbers and - _ only. Leave empty and TinyURL will pick a name automatically.",
+      prov_tinyurl_domain_hint: "Optional: leave empty to use tinyurl.com, or enter a domain linked to your account.",
+      prov_tinyurl_key_sub: "You'll find the token in your account at api.tinyurl.com after creating an account — steps are in the help section below.",
+      prov_tinyurl_help1: "Create an account at tinyurl.com, then go to api.tinyurl.com.",
+      prov_tinyurl_help2: "From the dashboard, create a new API Token.",
+      prov_tinyurl_help3: "Copy the token exactly as shown.",
+      prov_tinyurl_help4: "Come back here, paste it in the key field, hit save, and start shortening.",
+      prov_tinyurl_note: "Note: click statistics on TinyURL are paid, so they won't show here. Shortening itself works normally.",
+      prov_shortio_tag: "Your own domain",
+      prov_shortio_prefix: "yourdomain/",
+      prov_shortio_alias_hint: "The name that will appear after your domain. Leave empty and Short.io will pick a name automatically.",
+      prov_shortio_domain_hint: "Required: the domain activated in your Short.io account, e.g. links.example.com",
+      prov_shortio_key_sub: "You'll find the key in your Short.io account under Integrations, then API — and you also need to enter your activated domain.",
+      prov_shortio_help1: "Sign in at app.short.io and activate your domain first under Domains.",
+      prov_shortio_help2: "Open Integrations, then API, and create a new Secret Key.",
+      prov_shortio_help3: "Copy the key, and enter your activated domain in the domain field here.",
+      prov_shortio_help4: "Hit save, then start shortening on your own domain.",
+      prov_shortio_note: "Note: Short.io works on your own domain, so without an activated domain in your account shortening won't go through."
+    }
+  };
+  var LANG = "ar";
+  try { var savedLang = localStorage.getItem("wasla_lang"); if (savedLang === "en" || savedLang === "ar") LANG = savedLang; } catch(e){}
+  function t(key, vars){
+    var s = (STRINGS[LANG] && STRINGS[LANG][key]) || STRINGS.ar[key] || key;
+    if (vars) Object.keys(vars).forEach(function(k){ s = s.split("{" + k + "}").join(vars[k]); });
+    return s;
+  }
+  function locale(){ return LANG === "ar" ? "ar-EG" : "en-US"; }
+
+
   /* ---------- providers ---------- */
   var PROVIDERS = {
-    cuttly: {
-      id: "cuttly", name: "Cuttly", tag: "إحصائيات مفصلة",
-      aliasPrefix: "cutt.ly/",
-      aliasHint: "حروف وأرقام و - _ ! بس، وميخلصش بـ -stats. سيبه فاضي و Cuttly هيختار اسم تلقائي.",
-      domain: null, brandedToggle: true, stats: true,
-      keySub: "هتلاقي مفتاحك في حساب Cuttly من صفحة Edit Account — الخطوات تحت في قسم المساعدة.",
-      help: [
-        "اعمل حساب أو سجل دخولك على cutt.ly — الـ API متاح للحسابات المسجلة.",
-        "افتح صفحة Edit Account من إعدادات حسابك.",
-        "هتلاقي هناك API Key الخاص بيك، انسخه زي ما هو.",
-        "ارجع هنا والصقه في خانة المفتاح واضغط حفظ، وبعدها قصّر براحتك."
-      ],
-      helpNote: "ملحوظة: خطة Cuttly المجانية ليها حد لطلبات الـ API (3 طلبات في الدقيقة)، فلو ظهرت رسالة حد الطلبات استنى دقيقة وكمل."
-    },
-    bitly: {
-      id: "bitly", name: "Bitly", tag: "الأشهر عالميًا",
-      aliasPrefix: "bit.ly/",
-      aliasHint: "الاسم المخصص (keyword) بيحتاج خطة مدفوعة في Bitly غالبًا. سيبه فاضي و Bitly هيختار اسم تلقائي.",
-      domain: { required: false, hint: "اختياري: دومينك الخاص المفعّل في Bitly بدل bit.ly. سيبه فاضي للافتراضي." },
-      brandedToggle: false, stats: true,
-      keySub: "هتلاقي التوكن في حساب Bitly من Settings ثم API — الخطوات تحت في قسم المساعدة.",
-      help: [
-        "سجل دخولك على bitly.com وافتح Settings من صورتك فوق.",
-        "ادخل قسم API واكتب كلمة سر حسابك لو اتطلبت.",
-        "انسخ الـ Access Token اللي هيظهرلك.",
-        "ارجع هنا والصقه في خانة المفتاح واضغط حفظ، وبعدها قصّر براحتك."
-      ],
-      helpNote: "ملحوظة: الاسم المخصص والدومين الخاص في Bitly بيحتاجوا خطط مدفوعة، والتقصير العادي شغال بالمجان ضمن حد الخطة."
-    },
-    tinyurl: {
-      id: "tinyurl", name: "TinyURL", tag: "بسيط وسريع",
-      aliasPrefix: "tinyurl.com/",
-      aliasHint: "حروف وأرقام و - _ بس. سيبه فاضي و TinyURL هيختار اسم تلقائي.",
-      domain: { required: false, hint: "اختياري: سيبه فاضي وهيستخدم tinyurl.com، أو اكتب دومين تابع لحسابك." },
-      brandedToggle: false, stats: false,
-      keySub: "هتلاقي التوكن في حسابك على api.tinyurl.com بعد ما تعمل حساب — الخطوات تحت في قسم المساعدة.",
-      help: [
-        "اعمل حساب على tinyurl.com وبعدين ادخل api.tinyurl.com.",
-        "من لوحة التحكم اعمل API Token جديد.",
-        "انسخ التوكن زي ما هو.",
-        "ارجع هنا والصقه في خانة المفتاح واضغط حفظ، وبعدها قصّر براحتك."
-      ],
-      helpNote: "ملحوظة: إحصائيات النقرات في TinyURL مدفوعة، فمش هتظهر هنا. التقصير نفسه شغال عادي."
-    },
-    shortio: {
-      id: "shortio", name: "Short.io", tag: "دومينك الخاص",
-      aliasPrefix: "دومينك/",
-      aliasHint: "الاسم اللي هيظهر بعد دومينك. سيبه فاضي و Short.io هيختار اسم تلقائي.",
-      domain: { required: true, hint: "مطلوب: الدومين المفعّل في حسابك على Short.io، زي links.example.com" },
-      brandedToggle: false, stats: false,
-      keySub: "هتلاقي المفتاح في حساب Short.io من Integrations ثم API، ولازم كمان تدخل دومينك المفعّل هناك.",
-      help: [
-        "سجل دخولك على app.short.io وفعّل دومينك الأول من Domains.",
-        "افتح Integrations وبعدين API واعمل Secret Key جديد.",
-        "انسخ المفتاح، واكتب دومينك المفعّل في خانة الدومين هنا.",
-        "اضغط حفظ، وبعدها قصّر براحتك على دومينك."
-      ],
-      helpNote: "ملحوظة: Short.io بيشتغل على دومينك الخاص، فمن غير دومين مفعّل في حسابك التقصير مش هيكمل."
-    }
+    cuttly:  { id: "cuttly",  name: "Cuttly",   aliasPrefix: "cutt.ly/",     domain: null,                 brandedToggle: true,  stats: true },
+    bitly:   { id: "bitly",   name: "Bitly",    aliasPrefix: "bit.ly/",      domain: { required: false },  brandedToggle: false, stats: true },
+    tinyurl: { id: "tinyurl", name: "TinyURL",  aliasPrefix: "tinyurl.com/", domain: { required: false },  brandedToggle: false, stats: false },
+    shortio: { id: "shortio", name: "Short.io", aliasPrefix: null,           domain: { required: true },   brandedToggle: false, stats: false }
   };
   var PROVIDER_ORDER = ["cuttly", "bitly", "tinyurl", "shortio"];
 
@@ -508,12 +751,12 @@
       var ta = document.createElement("textarea");
       ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); toast(doneMsg || "اتنسخ"); }
-      catch(e){ toast("النسخ منفعش، انسخه يدوي"); }
+      try { document.execCommand("copy"); toast(doneMsg || t("copied")); }
+      catch(e){ toast(t("copy_failed")); }
       document.body.removeChild(ta);
     }
     if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(function(){ toast(doneMsg || "اتنسخ"); }, fallback);
+      navigator.clipboard.writeText(text).then(function(){ toast(doneMsg || t("copied")); }, fallback);
     } else fallback();
   }
 
@@ -564,24 +807,24 @@
       })
     }).then(parseRes);
   }
-  var NETWORK_MSG = "معرفناش نوصل للمنصة. اتأكد من اتصالك بالإنترنت وحاول تاني — ولو المشكلة فضلت موجودة، جرّب من متصفح تاني.";
+  function networkMsg(){ return t("network"); }
 
   function providerError(pid, r){
     var name = PROVIDERS[pid].name;
     var d = r.data || {};
     var msg = String(d.message || d.description || d.error || "").toLowerCase();
     if (r.httpStatus === 401 || r.httpStatus === 403 || msg.indexOf("unauthor") !== -1 || msg.indexOf("invalid") !== -1 && msg.indexOf("token") !== -1)
-      return "مفتاح " + name + " مش صحيح أو ملوش صلاحية. اتأكد إنك نسخته كامل من حسابك.";
+      return t("err_invalid_key", { name: name });
     if (r.httpStatus === 429 || msg.indexOf("too many") !== -1 || msg.indexOf("rate") !== -1)
-      return "وصلت لحد طلبات " + name + " في خطتك. استنى شوية وحاول تاني، أو راجع خطتك.";
+      return t("err_rate", { name: name });
     if (r.httpStatus === 400 || r.httpStatus === 409 || r.httpStatus === 422){
       if (msg.indexOf("already") !== -1 || msg.indexOf("exist") !== -1 || msg.indexOf("taken") !== -1 || msg.indexOf("keyword") !== -1)
-        return "الاسم المخصص ده مستخدم قبل كده أو مش متاح في خطتك. جرّب اسم تاني أو سيبه فاضي.";
+        return t("err_alias_taken");
       if (msg.indexOf("domain") !== -1)
-        return "الدومين اللي دخلته مش مفعّل في حسابك على " + name + ". اتأكد منه أو سيبه فاضي لو اختياري.";
-      return name + " رفض الطلب. اتأكد من الرابط والاسم المخصص والدومين وحاول تاني.";
+        return t("err_domain_bad", { name: name });
+      return t("err_rejected", { name: name });
     }
-    return name + " رد بخطأ غير متوقع (HTTP " + r.httpStatus + "). حاول تاني بعد شوية.";
+    return t("err_unexpected", { name: name, status: r.httpStatus });
   }
 
   /* ---------- provider UI ---------- */
@@ -596,7 +839,7 @@
       b.setAttribute("aria-checked", pid === getProvider() ? "true" : "false");
       b.innerHTML = "";
       b.appendChild(document.createTextNode(p.name));
-      var sm = document.createElement("small"); sm.textContent = p.tag;
+      var sm = document.createElement("small"); sm.textContent = t("prov_" + pid + "_tag");
       b.appendChild(sm);
       b.addEventListener("click", function(){
         setProvider(pid);
@@ -608,25 +851,25 @@
   }
   function refreshProviderUI(){
     var pid = getProvider(), p = PROVIDERS[pid];
-    $("alias-prefix").textContent = p.aliasPrefix;
-    $("alias-hint").textContent = p.aliasHint;
+    $("alias-prefix").textContent = p.aliasPrefix || t("prov_" + pid + "_prefix");
+    $("alias-hint").textContent = t("prov_" + pid + "_alias_hint");
     $("branded-row").style.display = p.brandedToggle ? "" : "none";
     $("key-provider-name").textContent = p.name;
-    $("key-sub").textContent = p.keySub + " كل منصة ليها مفتاحها لوحده، وبيتحفظوا كلهم في متصفحك.";
+    $("key-sub").textContent = t("prov_" + pid + "_key_sub") + t("each_provider_note");
     var dw = $("domain-wrap");
     if (p.domain){
       dw.style.display = "";
-      $("domain-opt").textContent = p.domain.required ? "(مطلوب)" : "(اختياري)";
-      $("domain-hint").textContent = p.domain.hint;
+      $("domain-opt").textContent = p.domain.required ? t("required") : t("optional");
+      $("domain-hint").textContent = t("prov_" + pid + "_domain_hint");
       $("provider-domain").value = getDomain(pid);
     } else dw.style.display = "none";
     var steps = $("help-steps"); steps.innerHTML = "";
-    p.help.forEach(function(text){
+    [1,2,3,4].forEach(function(n){
       var li = document.createElement("li");
-      var sp = document.createElement("span"); sp.textContent = text;
+      var sp = document.createElement("span"); sp.textContent = t("prov_" + pid + "_help" + n);
       li.appendChild(sp); steps.appendChild(li);
     });
-    $("help-note").textContent = p.helpNote;
+    $("help-note").textContent = t("prov_" + pid + "_note");
     refreshKeyUI();
   }
   function refreshKeyUI(){
@@ -634,32 +877,32 @@
     var saved = !!getKey(pid);
     var st = $("key-status");
     st.className = "key-status" + (saved ? " on" : "");
-    $("key-status-text").textContent = saved ? "مفتاح " + PROVIDERS[pid].name + " محفوظ" : "مش محفوظ";
+    $("key-status-text").textContent = saved ? t("key_saved_status", { name: PROVIDERS[pid].name }) : t("key_not_saved");
     $("key-delete").style.display = saved ? "" : "none";
     $("api-key").value = getKey(pid);
   }
   $("key-save").addEventListener("click", function(){
     var pid = getProvider(), p = PROVIDERS[pid];
     var v = $("api-key").value.trim();
-    if (!v){ showAlert($("key-alert"), "الصق مفتاح " + p.name + " الأول وبعدين اضغط حفظ."); return; }
+    if (!v){ showAlert($("key-alert"), t("paste_key_first", { name: p.name })); return; }
     setKey(pid, v);
     if (p.domain){
       var dom = $("provider-domain").value.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
       if (p.domain.required && !dom){
-        showAlert($("key-alert"), "اتحفظ المفتاح، بس " + p.name + " محتاج الدومين المفعّل في حسابك كمان. اكتبه واضغط حفظ تاني.");
+        showAlert($("key-alert"), t("key_saved_domain_needed", { name: p.name }));
         refreshKeyUI(); return;
       }
       setDomain(pid, dom);
     }
     refreshKeyUI();
-    showAlert($("key-alert"), "اتحفظ مفتاح " + p.name + " في متصفحك. يلا قصّر أول رابط.", "ok");
-    toast("اتحفظ المفتاح");
+    showAlert($("key-alert"), t("key_saved", { name: p.name }), "ok");
+    toast(t("key_saved_toast"));
   });
   $("key-delete").addEventListener("click", function(){
     var pid = getProvider();
     delKey(pid); $("api-key").value = ""; refreshKeyUI();
-    showAlert($("key-alert"), "اتحذف مفتاح " + PROVIDERS[pid].name + " المحفوظ من المتصفح.", "ok");
-    toast("اتحذف المفتاح");
+    showAlert($("key-alert"), t("key_deleted", { name: PROVIDERS[pid].name }), "ok");
+    toast(t("key_deleted_toast"));
   });
   $("key-toggle").addEventListener("click", function(){
     var inp = $("api-key");
@@ -670,7 +913,7 @@
   function requireKey(pid, errorEl){
     var key = getKey(pid) || (pid === getProvider() ? $("api-key").value.trim() : "");
     if (!key){
-      showAlert(errorEl, "محتاج مفتاح " + PROVIDERS[pid].name + " الأول. الصقه في قسم «مفتاح الـ API» تحت واحفظه، وبعدين ارجع قصّر.");
+      showAlert(errorEl, t("need_key", { name: PROVIDERS[pid].name }));
       $("key-card").scrollIntoView({ behavior: "smooth", block: "center" });
       setTimeout(function(){ $("api-key").focus(); }, 500);
       return null;
@@ -682,7 +925,7 @@
     if (!p.domain || !p.domain.required) return getDomain(pid);
     var dom = getDomain(pid) || $("provider-domain").value.trim();
     if (!dom){
-      showAlert(errorEl, p.name + " محتاج الدومين المفعّل في حسابك. اكتبه في قسم «مفتاح الـ API» تحت واحفظه الأول.");
+      showAlert(errorEl, t("need_domain", { name: p.name }));
       $("key-card").scrollIntoView({ behavior: "smooth", block: "center" });
       setTimeout(function(){ $("provider-domain").focus(); }, 500);
       return null;
@@ -692,24 +935,16 @@
 
   /* ---------- shorten ---------- */
   var lastShort = "", lastProvider = "cuttly", lastId = "";
-  var CUTTLY_STATUS = {
-    1: "الرابط ده أصلًا من دومين تقصير، يعني هو قصير جاهز ومش محتاج تقصير تاني.",
-    2: "اللي دخلته ده مش رابط صالح. اتأكد من الرابط وحاول تاني.",
-    3: "الاسم المخصص ده مستخدم قبل كده. جرّب اسم تاني.",
-    4: "مفتاح Cuttly مش صحيح. اتأكد إنك نسخته كامل من صفحة Edit Account في حسابك.",
-    5: "الرابط معداش التحقق — ممكن يكون فيه حروف غير صالحة. راجعه وحاول تاني.",
-    6: "الدومين ده محظور عند Cuttly ومش هيتقصّر.",
-    8: "وصلت لحد الروابط الشهري في خطتك. راجع خطتك في حساب Cuttly أو استنى الشهر الجاي."
-  };
+  function cuttlyStatus(code){ return t("cuttly_" + code); }
   function cuttlyHttpError(r){
-    if (r.httpStatus === 401 || (r.data && r.data.auth === false)) return CUTTLY_STATUS[4];
+    if (r.httpStatus === 401 || (r.data && r.data.auth === false)) return cuttlyStatus(4);
     var t = (r.text || "").toLowerCase();
     if (t.indexOf("too many requests") !== -1)
-      return "وصلت لحد طلبات الـ API في خطتك (المجانية 3 طلبات في الدقيقة). استنى دقيقة وحاول تاني.";
+      return t("cuttly_rate");
     if (t.indexOf("do not own") !== -1)
-      return "معندكش دومين خاص مفعّل في حسابك، أو الدومين مش مملوك ليك. اقفل خيار «الدومين الخاص» أو فعّل دومين من حساب Cuttly الأول (بيحتاج خطة مدفوعة).";
+      return t("cuttly_no_domain");
     if (t.indexOf("expired") !== -1 || t.indexOf("limit") !== -1)
-      return "اشتراكك انتهى أو وصلت لحد التقصير في خطتك. راجع خطتك في حساب Cuttly.";
+      return t("cuttly_expired");
     return providerError("cuttly", r);
   }
 
@@ -722,7 +957,7 @@
       if (!u) throw { msg: cuttlyHttpError(r) };
       var status = Number(u.status);
       if (status !== 7)
-        throw { msg: CUTTLY_STATUS[status] || ("Cuttly رد بحالة غير متوقعة (" + status + "). حاول تاني.") };
+        throw { msg: [1,2,3,4,5,6,8].indexOf(status) !== -1 ? cuttlyStatus(status) : t("unexpected_status", { status: status }) };
       return { short: u.shortLink, full: u.fullLink || url, title: u.title || "",
                date: u.date || new Date().toISOString(), id: "" };
     });
@@ -765,10 +1000,10 @@
     var pid = getProvider();
 
     var url = normalizeUrl($("long-url").value);
-    if (!url){ showAlert(errEl, "دخل رابط صالح الأول، زي https://example.com/page"); $("long-url").focus(); return; }
+    if (!url){ showAlert(errEl, t("invalid_url")); $("long-url").focus(); return; }
     var alias = $("alias").value.trim();
     if (!validAlias(pid, alias)){
-      showAlert(errEl, "الاسم المخصص فيه حروف مش مسموحة في " + PROVIDERS[pid].name + ". " + PROVIDERS[pid].aliasHint);
+      showAlert(errEl, t("alias_invalid", { name: PROVIDERS[pid].name }) + t("prov_" + pid + "_alias_hint"));
       $("alias").focus(); return;
     }
     var key = requireKey(pid, errEl);
@@ -777,7 +1012,7 @@
     if (domain === null) return;
 
     var btn = $("shorten-btn");
-    setBusy(btn, true, "بنقصّر…");
+    setBusy(btn, true, t("shortening"));
     var job =
       pid === "cuttly" ? shortenCuttly(key, url, alias) :
       pid === "bitly" ? shortenBitly(key, url, alias, domain) :
@@ -785,7 +1020,7 @@
       shortenShortio(key, url, alias, domain);
 
     job.then(function(out){
-      setBusy(btn, false, "قصّر الرابط");
+      setBusy(btn, false, t("shorten_btn"));
       lastShort = out.short; lastProvider = pid; lastId = out.id || "";
       var link = $("result-link");
       link.textContent = lastShort; link.href = lastShort;
@@ -801,13 +1036,13 @@
                      date: out.date, provider: pid, id: out.id || "" });
       setHistory(hist.slice(0, 200));
       renderHistory();
-      toast("اتقصّر الرابط");
+      toast(t("shortened_toast"));
     }).catch(function(e){
-      setBusy(btn, false, "قصّر الرابط");
-      showAlert(errEl, (e && e.msg) ? e.msg : NETWORK_MSG);
+      setBusy(btn, false, t("shorten_btn"));
+      showAlert(errEl, (e && e.msg) ? e.msg : networkMsg());
     });
   });
-  $("result-copy").addEventListener("click", function(){ if (lastShort) copyText(lastShort, "اتنسخ الرابط القصير"); });
+  $("result-copy").addEventListener("click", function(){ if (lastShort) copyText(lastShort, t("copied_short")); });
   $("result-stats").addEventListener("click", function(){
     if (lastShort) lookupStats(lastShort, lastProvider, lastId);
   });
@@ -837,7 +1072,7 @@
     var d = document.createElement("div");
     d.className = "stat" + (hero ? " hero-stat" : "");
     var nn = document.createElement("div"); nn.className = "n";
-    nn.textContent = (n === undefined || n === null || n === "") ? "0" : Number(n).toLocaleString("ar-EG");
+    nn.textContent = (n === undefined || n === null || n === "") ? "0" : Number(n).toLocaleString(locale());
     var ll = document.createElement("div"); ll.className = "l"; ll.textContent = label;
     d.appendChild(nn); d.appendChild(ll);
     return d;
@@ -848,22 +1083,22 @@
     $("stats-meta").classList.remove("show");
 
     var url = normalizeUrl($("stats-url").value);
-    if (!url){ showAlert(errEl, "الصق الرابط القصير الأول، زي https://cutt.ly/my-link"); $("stats-url").focus(); return; }
+    if (!url){ showAlert(errEl, t("paste_short_first")); $("stats-url").focus(); return; }
     var pid = providerHint || detectProvider(url);
     if (pid === "tinyurl"){
-      showAlert(errEl, "إحصائيات النقرات في TinyURL مدفوعة ومش متاحة هنا. تقدر تتابعها من حسابك على TinyURL لو خطتك بتدعمها.");
+      showAlert(errEl, t("stats_tinyurl"));
       return;
     }
     if (pid === "shortio"){
-      showAlert(errEl, "إحصائيات Short.io مش متاحة في نسخة الويب دلوقتي. تقدر تشوفها من لوحة تحكم حسابك على Short.io.");
+      showAlert(errEl, t("stats_shortio"));
       return;
     }
     var key = requireKey(pid, errEl);
     if (!key) return;
 
     var btn = $("stats-btn");
-    setBusy(btn, true, "بنجيب الإحصائيات…");
-    var done = function(){ setBusy(btn, false, "هات الإحصائيات"); };
+    setBusy(btn, true, t("fetching_stats"));
+    var done = function(){ setBusy(btn, false, t("get_stats")); };
 
     if (pid === "bitly"){
       var id = idHint || url.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -874,13 +1109,13 @@
             showAlert(errEl, providerError("bitly", r)); return;
           }
           var grid = $("stat-grid"); grid.innerHTML = "";
-          grid.appendChild(statBox(r.data.total_clicks, "إجمالي النقرات", true));
+          grid.appendChild(statBox(r.data.total_clicks, t("total_clicks"), true));
           grid.classList.add("show");
           var meta = $("stats-meta"); meta.innerHTML = "";
           var t = document.createElement("div");
-          t.textContent = "إحصائيات Bitly للرابط: " + url;
+          t.textContent = t("bitly_stats_for", { url: url });
           meta.appendChild(t); meta.classList.add("show");
-        }).catch(function(){ done(); showAlert(errEl, NETWORK_MSG); });
+        }).catch(function(){ done(); showAlert(errEl, networkMsg()); });
       return;
     }
 
@@ -889,16 +1124,16 @@
       var s = r.data && r.data.stats;
       if (!s){ showAlert(errEl, cuttlyHttpError(r)); return; }
       if (Number(s.status) !== 1){
-        showAlert(errEl, "معرفناش نجيب إحصائيات الرابط ده. اتأكد إنه رابط قصير من حسابك انت على Cuttly، لأن الإحصائيات بتظهر لصاحب الرابط بس.");
+        showAlert(errEl, t("cuttly_stats_fail"));
         return;
       }
       var grid = $("stat-grid"); grid.innerHTML = "";
-      grid.appendChild(statBox(s.clicks, "إجمالي النقرات", true));
-      grid.appendChild(statBox(s.facebook, "فيسبوك"));
-      grid.appendChild(statBox(s.twitter, "تويتر / X"));
-      grid.appendChild(statBox(s.linkedin, "لينكدإن"));
-      grid.appendChild(statBox(s.rest, "مصادر تانية"));
-      grid.appendChild(statBox(s.bots, "بوتات"));
+      grid.appendChild(statBox(s.clicks, t("total_clicks"), true));
+      grid.appendChild(statBox(s.facebook, t("facebook")));
+      grid.appendChild(statBox(s.twitter, t("twitter")));
+      grid.appendChild(statBox(s.linkedin, t("linkedin")));
+      grid.appendChild(statBox(s.rest, t("other_sources")));
+      grid.appendChild(statBox(s.bots, t("bots")));
       grid.classList.add("show");
 
       var meta = $("stats-meta"); meta.innerHTML = "";
@@ -909,10 +1144,10 @@
         var f = document.createElement("div"); f.className = "mono"; f.textContent = "→ " + s.fullLink; meta.appendChild(f);
       }
       if (s.date){
-        var d = document.createElement("div"); d.textContent = "اتقصّر بتاريخ: " + s.date; meta.appendChild(d);
+        var d = document.createElement("div"); d.textContent = t("shortened_on", { date: s.date }); meta.appendChild(d);
       }
       if (meta.children.length) meta.classList.add("show");
-    }).catch(function(){ done(); showAlert(errEl, NETWORK_MSG); });
+    }).catch(function(){ done(); showAlert(errEl, networkMsg()); });
   }
   $("stats-form").addEventListener("submit", function(ev){ ev.preventDefault(); runStats(); });
 
@@ -922,8 +1157,8 @@
     var d = new Date(v.replace ? v.replace(" ", "T") : v);
     if (isNaN(d.getTime())) return v;
     try {
-      return d.toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" }) +
-             " — " + d.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" });
+      return d.toLocaleDateString(locale(), { year: "numeric", month: "long", day: "numeric" }) +
+             " — " + d.toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit" });
     } catch(e){ return v; }
   }
   function histButton(label, cls, fn){
@@ -946,12 +1181,12 @@
     });
     if (!hist.length){
       var e = document.createElement("div"); e.className = "empty";
-      e.textContent = "لسه مقصّرتش أي رابط من هنا. أول رابط هتقصّره هيظهر في السجل ده.";
+      e.textContent = t("history_empty");
       list.appendChild(e); return;
     }
     if (!shown.length){
       var e2 = document.createElement("div"); e2.className = "empty";
-      e2.textContent = "مفيش روابط مطابقة لبحثك.";
+      e2.textContent = t("history_no_match");
       list.appendChild(e2); return;
     }
     shown.forEach(function(h){
@@ -978,17 +1213,17 @@
       item.appendChild(dt);
 
       var actions = document.createElement("div"); actions.className = "h-actions";
-      actions.appendChild(histButton("نسخ", "primary", function(){ copyText(h.short, "اتنسخ الرابط القصير"); }));
+      actions.appendChild(histButton(t("copy"), "primary", function(){ copyText(h.short, t("copied_short")); }));
       if (PROVIDERS[pid].stats){
-        actions.appendChild(histButton("الإحصائيات", "", function(){ lookupStats(h.short, pid, h.id || ""); }));
+        actions.appendChild(histButton(t("stats"), "", function(){ lookupStats(h.short, pid, h.id || ""); }));
       }
       var open = document.createElement("a");
       open.className = "btn small"; open.href = h.short; open.target = "_blank"; open.rel = "noopener";
-      open.textContent = "فتح";
+      open.textContent = t("open");
       actions.appendChild(open);
-      actions.appendChild(histButton("حذف من السجل", "danger ghost", function(){
+      actions.appendChild(histButton(t("delete_history"), "danger ghost", function(){
         setHistory(getHistory().filter(function(x){ return x.short !== h.short; }));
-        renderHistory(); toast("اتحذف من السجل");
+        renderHistory(); toast(t("deleted_history_toast"));
       }));
       item.appendChild(actions);
       list.appendChild(item);
@@ -999,21 +1234,49 @@
   $("history-clear").addEventListener("click", function(){
     var btn = $("history-clear");
     if (!clearArmed){
-      clearArmed = true; btn.textContent = "متأكد؟ اضغط تاني للمسح";
-      clearTimer = setTimeout(function(){ clearArmed = false; btn.textContent = "مسح السجل كله"; }, 3500);
+      clearArmed = true; btn.textContent = t("clear_confirm");
+      clearTimer = setTimeout(function(){ clearArmed = false; btn.textContent = t("clear_history"); }, 3500);
       return;
     }
-    clearTimeout(clearTimer); clearArmed = false; btn.textContent = "مسح السجل كله";
-    setHistory([]); renderHistory(); toast("اتمسح السجل");
+    clearTimeout(clearTimer); clearArmed = false; btn.textContent = t("clear_history");
+    setHistory([]); renderHistory(); toast(t("history_cleared_toast"));
   });
 
-  renderProviderButtons();
-  refreshProviderUI();
-  renderHistory();
+  /* ---------- language ---------- */
+  function applyLang(){
+    document.documentElement.lang = LANG;
+    document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
+    document.title = t("title");
+    $("lang-toggle").textContent = t("lang_toggle");
+    document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent = t(el.getAttribute("data-i18n")); });
+    document.querySelectorAll("[data-i18n-html]").forEach(function(el){ el.innerHTML = t(el.getAttribute("data-i18n-html")); });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(function(el){ el.placeholder = t(el.getAttribute("data-i18n-placeholder")); });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function(el){ el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria"))); });
+    ["shorten-btn", "stats-btn"].forEach(function(id){
+      var b = $(id);
+      if (b && !b.disabled) delete b.dataset.idleHtml;
+    });
+    var sb = $("shorten-btn");
+    if (!sb.disabled){
+      var svg = sb.querySelector("svg");
+      sb.innerHTML = (svg ? svg.outerHTML : "") + "<span>" + t("shorten_btn") + "</span>";
+    }
+    var stb = $("stats-btn");
+    if (!stb.disabled) stb.innerHTML = "<span>" + t("get_stats") + "</span>";
+    renderProviderButtons();
+    refreshProviderUI();
+    renderHistory();
+  }
+  $("lang-toggle").addEventListener("click", function(){
+    LANG = LANG === "ar" ? "en" : "ar";
+    try { localStorage.setItem("wasla_lang", LANG); } catch(e){}
+    applyLang();
+  });
+
+  applyLang();
 })();
 </script>
 
-<button id="installBtn" hidden style="position:fixed;bottom:18px;inset-inline-end:18px;z-index:50;background:#ff3b30;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-family:inherit;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)">ثبّت التطبيق</button>
 <script>
 (function(){
   if ("serviceWorker" in navigator) {
