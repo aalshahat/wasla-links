@@ -42,7 +42,7 @@
   .brand .brand-mark{display:flex;align-items:center;gap:10px;font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.14em;color:var(--muted);direction:ltr}
   .lang-btn{background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:999px;padding:7px 16px;font-weight:700;font-size:14px;transition:border-color .15s}
   .lang-btn:hover{border-color:var(--accent)}
-  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+  .brand .brand-logo{width:28px;height:28px;border-radius:8px;flex:none;display:block}
   h1{font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(38px,8vw,64px);line-height:1.15;margin:18px 0 10px}
   h1 .red{color:var(--accent)}
   .hero p{color:var(--muted);font-size:17px;margin:0;max-width:560px}
@@ -369,7 +369,7 @@
 <div class="wrap">
 
   <header class="topbar">
-    <div class="brand"><span class="brand-mark"><span>WASLA LINKS</span><span class="dot"></span></span><span class="brand-actions"><button class="acct-btn" id="account-btn" type="button"><span data-i18n="account_btn">حسابي</span></button><button class="lang-btn" id="lang-toggle" type="button">🌐 English</button></span></div>
+    <div class="brand"><span class="brand-mark"><img class="brand-logo" src="/api/icon?size=192&v=3" alt="" width="28" height="28"><span>WASLA LINKS</span></span><span class="brand-actions"><button class="acct-btn" id="account-btn" type="button"><span data-i18n="account_btn">حسابي</span></button><button class="lang-btn" id="lang-toggle" type="button">🌐 English</button></span></div>
     <nav class="top-nav" data-i18n-aria="nav_aria" aria-label="التنقل">
       <a class="nav-link" href="#home" data-page="home"><span class="nav-ico" aria-hidden="true">🏠</span><span data-i18n="nav_home">home</span></a>
       <a class="nav-link" href="#links" data-page="links"><span class="nav-ico" aria-hidden="true">🔗</span><span data-i18n="nav_links">links</span></a>
