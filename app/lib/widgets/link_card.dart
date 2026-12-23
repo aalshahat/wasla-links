@@ -1,4 +1,9 @@
+import "dart:typed_data";
+import "dart:ui" as ui;
+
 import "package:flutter/material.dart";
+import "package:flutter/rendering.dart";
+import "package:share_plus/share_plus.dart";
 import "package:intl/intl.dart" hide TextDirection;
 import "package:qr_flutter/qr_flutter.dart";
 
@@ -141,49 +146,180 @@ class LinkCard extends StatelessWidget {
   }
 
   void _showQr(BuildContext context) {
-    final s = AppStrings.of(context);
     showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: Text(s.qrTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(14),
+      builder: (ctx) => _QrDialog(link: link),
+    );
+  }
+}
+
+
+/// QR dialog with high-resolution PNG export.
+/// "Save" and "Share" both go through the system share sheet
+/// (share_plus), so the user can save to gallery/files or send the
+/// image anywhere — no storage permissions needed.
+class _QrDialog extends StatefulWidget {
+  const _QrDialog({required this.link});
+  final ShortLink link;
+
+  @override
+  State<_QrDialog> createState() => _QrDialogState();
+}
+
+class _QrDialogState extends State<_QrDialog> {
+  final GlobalKey _boundaryKey = GlobalKey();
+  bool _exporting = false;
+
+  String get _fileName {
+    var slug = widget.link.alias?.trim() ?? "";
+    if (slug.isEmpty) {
+      final segments = Uri.tryParse(widget.link.shortUrl)?.pathSegments;
+      if (segments != null && segments.isNotEmpty) slug = segments.last;
+    }
+    slug = slug.replaceAll(RegExp(r"[^A-Za-z0-9_-]+"), "-");
+    slug = slug.replaceAll(RegExp(r"^-+|-+$"), "");
+    if (slug.isEmpty) slug = "link";
+    return "wasla-qr-$slug.png";
+  }
+
+  Future<Uint8List?> _capturePng() async {
+    // Let the dialog finish painting before capturing.
+    await WidgetsBinding.instance.endOfFrame;
+    final boundary = _boundaryKey.currentContext?.findRenderObject()
+        as RenderRepaintBoundary?;
+    if (boundary == null) return null;
+    final image = await boundary.toImage(pixelRatio: 4);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    return data?.buffer.asUint8List();
+  }
+
+  Future<void> _exportQr() async {
+    if (_exporting) return;
+    final s = AppStrings.of(context);
+    setState(() => _exporting = true);
+    try {
+      final bytes = await _capturePng();
+      if (bytes == null) throw StateError("capture failed");
+      Rect? origin;
+      final box = context.findRenderObject() as RenderBox?;
+      if (box != null && box.hasSize) {
+        origin = box.localToGlobal(Offset.zero) & box.size;
+      }
+      await Share.shareXFiles(
+        [XFile.fromData(bytes, name: _fileName, mimeType: "image/png")],
+        text: widget.link.shortUrl,
+        subject: s.qrShareSubject,
+        sharePositionOrigin: origin,
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(s.qrExportFailed)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final link = widget.link;
+    return AlertDialog(
+      backgroundColor: AppColors.surface,
+      title: Text(s.qrTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RepaintBoundary(
+            key: _boundaryKey,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: QrImageView(
-                data: link.shortUrl,
-                size: 220,
-                backgroundColor: Colors.white,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  QrImageView(
+                    data: link.shortUrl,
+                    size: 220,
+                    backgroundColor: Colors.white,
+                    padding: EdgeInsets.zero,
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    s.appName,
+                    style: const TextStyle(
+                      color: Color(0xFF0B0B0B),
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: SizedBox(
+                      width: 220,
+                      child: Text(
+                        link.shortUrl,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Color(0xFF444444),
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 12),
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: Text(link.shortUrl,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(s.close),
           ),
-          FilledButton(
-            onPressed: () => copyText(ctx, link.shortUrl, s.copied),
-            child: Text(s.copyLink),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _exporting ? null : _exportQr,
+                  icon: _exporting
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.download_outlined, size: 18),
+                  label: Text(s.saveQr,
+                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: _exporting ? null : _exportQr,
+                  icon: const Icon(Icons.share_outlined, size: 18),
+                  label: Text(s.shareQr,
+                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+              ),
+            ],
           ),
         ],
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(s.close),
+        ),
+        TextButton(
+          onPressed: () => copyText(context, link.shortUrl, s.copied),
+          child: Text(s.copyLink),
+        ),
+      ],
     );
   }
 }

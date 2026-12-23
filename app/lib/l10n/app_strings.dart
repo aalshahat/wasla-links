@@ -77,6 +77,13 @@ class AppStrings {
   String get clicks => _p("النقرات", "Clicks");
   String get deleteTooltip => _p("حذف من روابطي", "Delete from My Links");
   String get qrTitle => _p("رمز QR للرابط", "Link QR code");
+  String get saveQr => _p("حفظ QR", "Save QR");
+  String get shareQr => _p("مشاركة QR", "Share QR");
+  String get qrShareSubject =>
+      _p("رمز QR من وصلة", "QR code from Wasla");
+  String get qrExportFailed => _p(
+      "معرفناش نجهز صورة الـ QR. حاول تاني.",
+      "Couldn't prepare the QR image. Try again.");
   String get close => _p("إغلاق", "Close");
   String get copyLink => _p("نسخ الرابط", "Copy link");
   String get copiedShort => _p("اتنسخ الرابط القصير.", "Short link copied.");

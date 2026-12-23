@@ -305,6 +305,30 @@
     .card h2{gap:8px}
     .stat-grid{grid-template-columns:repeat(2,1fr)}
   }
+
+  /* QR codes */
+  .qr-wrap{display:none;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px}
+  .qr-wrap.show{display:flex}
+  .qr-wrap img{width:168px;height:168px;border-radius:12px;border:1px solid var(--line2);background:#fff;flex:none}
+  .qr-side{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0}
+  .qr-side .qr-cap{color:var(--muted);font-size:14px;max-width:300px}
+  .qr-modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
+    background:rgba(0,0,0,.72);padding:18px}
+  .qr-modal.show{display:flex}
+  .qr-dialog{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:22px;
+    width:100%;max-width:380px;text-align:center;animation:page-in .2s ease;max-height:calc(100dvh - 36px);overflow:auto}
+  @media (prefers-reduced-motion:reduce){.qr-dialog{animation:none}}
+  .qr-dialog h3{margin:0 0 4px;font-family:"Cairo",sans-serif;font-size:19px}
+  [lang="en"] .qr-dialog h3{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .qr-dialog .qr-url{direction:ltr;font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--muted);
+    word-break:break-all;margin:0 0 14px}
+  .qr-dialog img{width:min(264px,72vw);height:auto;aspect-ratio:1;border-radius:12px;border:1px solid var(--line2);background:#fff}
+  .qr-dialog .row-btns{justify-content:center;margin-top:16px}
+  .qr-dialog .row-btns .btn{min-height:48px;flex:1 1 auto}
+  .qr-close{position:absolute;top:10px;inset-inline-end:10px;width:44px;height:44px;border-radius:50%;
+    border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-size:18px;line-height:1}
+  .qr-dialog-wrap{position:relative;width:100%;max-width:380px}
+  @media (max-width:520px){.qr-wrap{justify-content:center;text-align:center}.qr-side{align-items:center}}
 </style>
 </head>
 <body>
@@ -385,6 +409,13 @@
       <div class="r-link"><a id="result-link" href="#" target="_blank" rel="noopener"></a></div>
       <div class="r-title" id="result-title"></div>
       <div class="r-orig" id="result-orig"></div>
+      <div class="qr-wrap" id="result-qr-wrap">
+        <img id="result-qr" alt="QR" width="168" height="168">
+        <div class="qr-side">
+          <span class="qr-cap" data-i18n="qr_caption">امسح الكود بكاميرا الموبايل عشان تفتح الرابط، أو حمّله صورة وشاركه في أي مكان.</span>
+          <button class="btn small" id="result-qr-download" type="button" data-i18n="download_qr">تحميل QR</button>
+        </div>
+      </div>
       <div class="row-btns">
         <button class="btn small primary" id="result-copy" type="button">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -574,6 +605,21 @@
       <a class="nav-link" href="#contact" data-page="contact"><span class="nav-ico" aria-hidden="true">✉️</span><span data-i18n="nav_contact">contact</span></a>
     </nav>
 
+<div class="qr-modal" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title" hidden>
+  <div class="qr-dialog-wrap">
+    <div class="qr-dialog">
+      <button class="qr-close" id="qr-modal-close" type="button" aria-label="إغلاق" data-i18n-aria="close">✕</button>
+      <h3 id="qr-modal-title" data-i18n="qr_code">رمز QR</h3>
+      <p class="qr-url" id="qr-modal-url"></p>
+      <img id="qr-modal-img" alt="QR">
+      <div class="row-btns">
+        <button class="btn small primary" id="qr-modal-download" type="button" data-i18n="download_qr">تحميل QR</button>
+        <button class="btn small" id="qr-modal-copy" type="button" data-i18n="copy_link">نسخ الرابط</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 <button id="installBtn" hidden style="position:fixed;bottom:18px;inset-inline-end:18px;z-index:50;background:#ff3b30;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-family:inherit;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)" data-i18n="install_app">ثبّت التطبيق</button>
 
@@ -601,6 +647,11 @@
       shortening: "بنقصّر…",
       result_label: "تم التقصير بنجاح",
       copy_link: "نسخ الرابط",
+      qr_code: "رمز QR",
+      download_qr: "تحميل QR",
+      qr_caption: "امسح الكود بكاميرا الموبايل عشان تفتح الرابط، أو حمّله صورة وشاركه في أي مكان.",
+      qr_unavailable: "معرفناش نعمل رمز QR دلوقتي، جرّب تاني بعد شوية.",
+      close: "إغلاق",
       open_link: "فتح الرابط",
       stats: "الإحصائيات",
       another: "قصّر رابط تاني",
@@ -781,6 +832,11 @@
       shortening: "Shortening…",
       result_label: "Shortened successfully",
       copy_link: "Copy link",
+      qr_code: "QR code",
+      download_qr: "Download QR",
+      qr_caption: "Scan it with your phone camera to open the link, or download it as an image and share it anywhere.",
+      qr_unavailable: "Couldn't generate the QR code right now — try again in a moment.",
+      close: "Close",
       open_link: "Open link",
       stats: "Statistics",
       another: "Shorten another",
@@ -1328,6 +1384,129 @@
     }).catch(function(){ toast(t("paste_failed")); $("long-url").focus(); });
   });
 
+
+  /* ---------- QR codes (lazy CDN, canvas PNG download) ---------- */
+  var qrLibPromise = null;
+  function loadQrLib(){
+    if (window.qrcode) return Promise.resolve(window.qrcode);
+    if (!qrLibPromise){
+      qrLibPromise = new Promise(function(resolve, reject){
+        var sc = document.createElement("script");
+        sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+        sc.async = true;
+        sc.onload = function(){ window.qrcode ? resolve(window.qrcode) : reject(new Error("qr lib missing")); };
+        sc.onerror = function(){ qrLibPromise = null; reject(new Error("qr lib failed")); };
+        document.head.appendChild(sc);
+      });
+    }
+    return qrLibPromise;
+  }
+  function qrCanvas(text, size){
+    return loadQrLib().then(function(qrcode){
+      var qr = qrcode(0, "M");           /* 0 = auto version, M = medium error correction */
+      qr.addData(text);
+      qr.make();
+      var count = qr.getModuleCount(), quiet = 4, total = count + quiet * 2;
+      var scale = Math.max(1, Math.floor(size / total));
+      var drawn = scale * total, offset = Math.floor((size - drawn) / 2);
+      var c = document.createElement("canvas");
+      c.width = size; c.height = size;
+      var ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = "#000000";
+      for (var r = 0; r < count; r++){
+        for (var col = 0; col < count; col++){
+          if (qr.isDark(r, col)){
+            ctx.fillRect(offset + (col + quiet) * scale, offset + (r + quiet) * scale, scale, scale);
+          }
+        }
+      }
+      return c;
+    });
+  }
+  function qrFilename(url){
+    var alias = "link";
+    try {
+      var parts = new URL(url).pathname.split("/").filter(Boolean);
+      if (parts.length) alias = decodeURIComponent(parts[parts.length - 1]);
+    } catch(e){}
+    alias = alias.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "link";
+    return "wasla-qr-" + alias + ".png";
+  }
+  function downloadQr(url){
+    return qrCanvas(url, 1024).then(function(canvas){
+      var data = canvas.toDataURL("image/png");
+      var a = document.createElement("a");
+      a.href = data; a.download = qrFilename(url);
+      document.body.appendChild(a); a.click(); a.remove();
+    }).catch(function(){
+      toast(t("qr_unavailable"));
+    });
+  }
+  var resultQrUrl = "";
+  function renderResultQr(url){
+    resultQrUrl = url;
+    var wrap = $("result-qr-wrap");
+    wrap.classList.remove("show");
+    qrCanvas(url, 1024).then(function(canvas){
+      if (resultQrUrl !== url) return;   /* a newer result replaced this one */
+      $("result-qr").src = canvas.toDataURL("image/png");
+      wrap.classList.add("show");
+    }).catch(function(){ wrap.classList.remove("show"); });
+  }
+  $("result-qr-download").addEventListener("click", function(){
+    if (resultQrUrl) downloadQr(resultQrUrl);
+  });
+
+  /* QR modal (history items) */
+  var qrModalUrl = "", qrLastFocus = null;
+  function openQrModal(url){
+    qrModalUrl = url;
+    qrLastFocus = document.activeElement;
+    $("qr-modal-url").textContent = url;
+    $("qr-modal-img").removeAttribute("src");
+    var modal = $("qr-modal");
+    modal.hidden = false;
+    modal.classList.add("show");
+    document.body.style.overflow = "hidden";
+    $("qr-modal-close").focus();
+    qrCanvas(url, 1024).then(function(canvas){
+      if (qrModalUrl === url) $("qr-modal-img").src = canvas.toDataURL("image/png");
+    }).catch(function(){ toast(t("qr_unavailable")); closeQrModal(); });
+  }
+  function closeQrModal(){
+    var modal = $("qr-modal");
+    if (modal.hidden) return;
+    modal.classList.remove("show");
+    modal.hidden = true;
+    document.body.style.overflow = "";
+    qrModalUrl = "";
+    if (qrLastFocus && qrLastFocus.focus) qrLastFocus.focus();
+  }
+  $("qr-modal-close").addEventListener("click", closeQrModal);
+  $("qr-modal").addEventListener("click", function(ev){
+    if (ev.target === $("qr-modal")) closeQrModal();
+  });
+  $("qr-modal-download").addEventListener("click", function(){
+    if (qrModalUrl) downloadQr(qrModalUrl);
+  });
+  $("qr-modal-copy").addEventListener("click", function(){
+    if (qrModalUrl) copyText(qrModalUrl, t("copied_short"));
+  });
+  document.addEventListener("keydown", function(ev){
+    if ($("qr-modal").hidden) return;
+    if (ev.key === "Escape"){ closeQrModal(); return; }
+    if (ev.key === "Tab"){
+      var focusables = [$("qr-modal-close"), $("qr-modal-download"), $("qr-modal-copy")];
+      var idx = focusables.indexOf(document.activeElement);
+      ev.preventDefault();
+      var next = ev.shiftKey
+        ? focusables[(idx <= 0 ? focusables.length : idx) - 1]
+        : focusables[(idx + 1) % focusables.length];
+      next.focus();
+    }
+  });
+
   $("shorten-form").addEventListener("submit", function(ev){
     ev.preventDefault();
     if ($("shorten-btn").disabled) return;
@@ -1366,6 +1545,7 @@
       $("result-stats").style.display = PROVIDERS[pid].stats ? "" : "none";
       $("result-share").style.display = navigator.share ? "" : "none";
       $("result").classList.add("show");
+      renderResultQr(lastShort);
       $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
 
       var hist = getHistory().filter(function(h){ return h.short !== lastShort; });
@@ -1399,6 +1579,7 @@
   $("result-another").addEventListener("click", function(){
     $("long-url").value = ""; $("alias").value = ""; syncClearBtn();
     $("result").classList.remove("show");
+    $("result-qr-wrap").classList.remove("show"); resultQrUrl = "";
     $("long-url").focus();
     $("shorten-card").scrollIntoView({ behavior: "smooth", block: "start" });
   });
@@ -1578,6 +1759,7 @@
 
       var actions = document.createElement("div"); actions.className = "h-actions";
       actions.appendChild(histButton(t("copy"), "primary", function(){ copyText(h.short, t("copied_short")); }));
+      actions.appendChild(histButton(t("qr_code"), "", function(){ openQrModal(h.short); }));
       if (PROVIDERS[pid].stats){
         actions.appendChild(histButton(t("stats"), "", function(){ lookupStats(h.short, pid, h.id || ""); }));
       }
