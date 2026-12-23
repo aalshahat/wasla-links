@@ -18,7 +18,7 @@ class AppState extends ChangeNotifier {
   Map<String, String> _keys = {};
   Map<String, String> _domains = {};
   String defaultProvider = "cuttly";
-  String language = "ar"; // "ar" | "en"
+  String language = "en"; // "ar" | "en"
   bool ready = false;
 
   Future<void> start() async {
@@ -36,7 +36,7 @@ class AppState extends ChangeNotifier {
     _keys = _decodeMap(prefs.getString(_kKeys));
     _domains = _decodeMap(prefs.getString(_kDomains));
     defaultProvider = prefs.getString(_kDefault) ?? "cuttly";
-    language = prefs.getString(_kLang) == "en" ? "en" : "ar";
+    language = prefs.getString(_kLang) == "ar" ? "ar" : "en";
     ready = true;
     notifyListeners();
   }

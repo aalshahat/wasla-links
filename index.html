@@ -658,7 +658,7 @@
       prov_shortio_note: "Note: Short.io works on your own domain, so without an activated domain in your account shortening won't go through."
     }
   };
-  var LANG = "ar";
+  var LANG = "en";
   try { var savedLang = localStorage.getItem("wasla_lang"); if (savedLang === "en" || savedLang === "ar") LANG = savedLang; } catch(e){}
   function t(key, vars){
     var s = (STRINGS[LANG] && STRINGS[LANG][key]) || STRINGS.ar[key] || key;
